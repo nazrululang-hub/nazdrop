@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VORTEX Media Studio — Muhammad Nazrul Azhar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* ==========================================================================
+       SISTEM VARIABEL TEMA & PALET WARNA DINAMIS
+       Dirancang oleh Muhammad Nazrul Azhar
+       ========================================================================== */
+    :root {
+      --bg-canvas: #07090e;
+      --bg-surface: rgba(15, 20, 32, 0.78);
+      --bg-card: rgba(21, 27, 43, 0.85);
+      --bg-input: rgba(10, 14, 24, 0.9);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-main: #f4f7fb;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --border-line: rgba(255, 255, 255, 0.09);
+      --shadow-elevated: 0 22px 48px -16px rgba(0, 0, 0, 0.65);
+
+      /* Default Accent: Volt Emerald */
+      --accent: #10b981;
+      --accent-alt: #06b6d4;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --accent-contrast: #03150e;
+    }
+
+    /* Mode Terang (Light Mode) */
+    html[data-theme="light"] {
+      --bg-canvas: #f2f5fa;
+      --bg-surface: rgba(255, 255, 255, 0.86);
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --bg-input: #e9eef6;
+      --bg-hover: rgba(15, 23, 42, 0.04);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-faint: #64748b;
+      --border-line: rgba(15, 23, 42, 0.09);
+      --shadow-elevated: 0 18px 36px -14px rgba(15, 23, 42, 0.12);
+      --accent-contrast: #ffffff;
+    }
+
+    /* Palet 1: Volt Emerald */
+    html[data-accent="emerald"] {
+      --accent: #10b981;
+      --accent-alt: #06b6d4;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+    }
+
+    /* Palet 2: Cyber Violet */
+    html[data-accent="violet"] {
+      --accent: #8b5cf6;
+      --accent-alt: #ec4899;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --accent-glow: rgba(139, 92, 246, 0.36);
+    }
+
+    /* Palet 3: Solar Amber */
+    html[data-accent="amber"] {
+      --accent: #f59e0b;
+      --accent-alt: #f97316;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-glow: rgba(245, 158, 11, 0.35);
+    }
+
+    /* Palet 4: Crimson Pulse */
+    html[data-accent="crimson"] {
+      --accent: #f43f5e;
+      --accent-alt: #fb7185;
+      --accent-soft: rgba(244, 63, 94, 0.15);
+      --accent-glow: rgba(244, 63, 94, 0.35);
+    }
+
+    /* Palet 5: Ocean Cobalt */
+    html[data-accent="cobalt"] {
+      --accent: #3b82f6;
+      --accent-alt: #38bdf8;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-glow: rgba(59, 130, 246, 0.36);
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    .glass-surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      box-shadow: var(--shadow-elevated);
+      transition: transform 0.2s ease, border-color 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: var(--accent-glow);
+    }
+
+    .input-field {
+      background: var(--bg-input);
+      border: 1px solid var(--border-line);
+      color: var(--text-main);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .accent-gradient {
+      background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+      color: var(--accent-contrast);
+      box-shadow: 0 10px 26px -6px var(--accent-glow);
+    }
+
+    .accent-badge {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-glow);
+      color: var(--text-main);
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    /* Ring aktif untuk swatch palet warna */
+    .swatch-active {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Ambient Mesh Orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: -1;
+      transition: background 0.4s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-line);
+      border-radius: 999px;
+    }
+
+    @keyframes pulseWave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+
+    .wave-bar {
+      animation: pulseWave 1.1s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+  </style>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%8C%90</text></svg>" />
+  <meta property="og:title" content="VORTEX Media Studio — Muhammad Nazrul Azhar" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <style>html,body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent;}</style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Ambient Glow Orbs -->
+  <div class="ambient-orb w-96 h-96 -top-24 -left-24" style="background: var(--accent);"></div>
+  <div class="ambient-orb w-80 h-80 bottom-0 right-0" style="background: var(--accent-alt);"></div>
+
+  <!-- Toast Notification Container (Pengganti alert) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col items-end gap-2 pointer-events-none sm:max-w-sm"></div>
+
+  <!-- Modal Pemutar Media Asli (In-App Video / Audio Modal) -->
+  <div id="mediaModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-xl rounded-3xl p-5 sm:p-6 relative">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="min-w-0">
+          <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full accent-badge">MEDIA MONITOR</span>
+          <h3 id="modalMediaTitle" class="text-sm sm:text-base font-bold truncate mt-1">Pratinjau Media</h3>
+        </div>
+        <button type="button" id="closeModalBtn" class="w-9 h-9 rounded-xl input-field flex items-center justify-center hover:opacity-80 transition shrink-0" title="Tutup Pemutar">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+      <div id="modalMediaBody" class="rounded-2xl overflow-hidden input-field flex items-center justify-center min-h-[180px]"></div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus / Bersihkan (Pengganti confirm) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-5">
+      <h3 id="confirmTitle" class="text-base font-bold mb-1.5">Konfirmasi Tindakan</h3>
+      <p id="confirmMessage" class="text-xs sm:text-sm mb-5" style="color: var(--text-muted);">Apakah kamu yakin ingin melanjutkan?</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="confirmCancelBtn" class="input-field py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold hover:opacity-85 transition">Batal</button>
+        <button type="button" id="confirmOkBtn" class="accent-gradient py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 flex-1">
+
+    <!-- Top Navigation & Creator Signature -->
+    <header class="glass-surface rounded-3xl p-4 sm:p-5 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <!-- Ikon Aplikasi VORTEX Kustom (Terinspirasi dari ikon VORTEX ungu-biru neon dengan panah unduh) -->
+        <div class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 shadow-lg border border-purple-500/40 bg-[#080614] flex items-center justify-center relative">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo VORTEX">
+            <defs>
+              <radialGradient id="vxBg" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="#22104a" />
+                <stop offset="65%" stop-color="#0b081c" />
+                <stop offset="100%" stop-color="#05040d" />
+              </radialGradient>
+              <linearGradient id="vxRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#c084fc" />
+                <stop offset="50%" stop-color="#7c3aed" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+              <linearGradient id="vxLetter" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="65%" stop-color="#ede9fe" />
+                <stop offset="100%" stop-color="#a855f7" />
+              </linearGradient>
+              <linearGradient id="vxSwirl" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ec4899" />
+                <stop offset="50%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+            </defs>
+            <!-- Background & Border Glow -->
+            <rect x="3" y="3" width="114" height="114" rx="26" fill="url(#vxBg)" stroke="url(#vxRing)" stroke-width="3.5" />
+            <!-- Vortex Swirl -->
+            <path d="M18 68 C26 94, 88 94, 102 56 C106 42, 92 32, 78 36" fill="none" stroke="url(#vxSwirl)" stroke-width="5" stroke-linecap="round" opacity="0.85" />
+            <path d="M98 46 C86 24, 34 26, 22 58" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" opacity="0.7" />
+            <!-- Floating Mini Platform Dots -->
+            <circle cx="30" cy="27" r="4" fill="#22d3ee" opacity="0.85" />
+            <circle cx="60" cy="19" r="4.5" fill="#f43f5e" opacity="0.9" />
+            <circle cx="91" cy="28" r="4" fill="#f59e0b" opacity="0.85" />
+            <!-- Huruf V 3D -->
+            <path d="M27 34 L45 34 L58 68 L71 34 L88 34 L63 88 L52 88 Z" fill="url(#vxLetter)" />
+            <!-- Panah Unduh Putih Neon di Kanan Bawah Huruf V -->
+            <path d="M77 56 L87 56 L87 70 L93 70 L82 82 L71 70 L77 70 Z" fill="#ffffff" />
+            <rect x="71" y="85" width="22" height="4" rx="2" fill="#e9d5ff" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">VORTEX MEDIA STUDIO</h1>
+            <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full accent-badge">v3.0 PERSONAL</span>
+          </div>
+          <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+            Personal Video &amp; Audio Extractor • YouTube, TikTok, Instagram &amp; Lainnya
+          </p>
+        </div>
+      </div>
+
+      <!-- Creator Credit & Quick Theme Toggle -->
+      <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+        <!-- Dark / Light Switch -->
+        <div class="input-field p-1 rounded-2xl flex items-center gap-1" role="group" aria-label="Mode Tampilan">
+          <button type="button" data-theme-btn="dark" class="theme-toggle-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all accent-gradient">
+            <i class="ph-bold ph-moon-stars"></i> Gelap
+          </button>
+          <button type="button" data-theme-btn="light" class="theme-toggle-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all" style="color: var(--text-muted);">
+            <i class="ph-bold ph-sun"></i> Terang
+          </button>
+        </div>
+
+        <!-- Creator Credit Badge -->
+        <div class="accent-badge px-3.5 py-2 rounded-2xl flex items-center gap-2 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent);"></span>
+          <span>Oleh <strong>Muhammad Nazrul Azhar</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigasi Menu Utama (Memisahkan Tampilan Agar Tidak Menumpuk) -->
+    <nav class="glass-surface rounded-2xl p-1.5 mb-6 grid grid-cols-3 gap-1.5" aria-label="Menu Utama Aplikasi">
+      <button type="button" data-nav-tab="studio" class="nav-tab-btn py-3 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 sm:gap-2 transition-all accent-gradient">
+        <i class="ph-bold ph-download-simple text-base shrink-0"></i>
+        <span class="truncate">1. Unduh</span>
+      </button>
+      <button type="button" data-nav-tab="library" class="nav-tab-btn py-3 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all" style="color: var(--text-muted);">
+        <i class="ph-bold ph-folder-notch-open text-base shrink-0"></i>
+        <span class="truncate">2. Pustaka</span>
+        <span id="navQueueBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full input-field shrink-0" style="color: var(--text-main);">2</span>
+      </button>
+      <button type="button" data-nav-tab="settings" class="nav-tab-btn py-3 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all" style="color: var(--text-muted);">
+        <i class="ph-bold ph-sliders text-base shrink-0"></i>
+        <span class="truncate">3. Pengaturan</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================================
+         HALAMAN 1: STUDIO UNDUH MEDIA
+         ======================================================================== -->
+    <div id="tab-studio" class="tab-section">
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: URL Input, Format, Audio/Video Clipper (7 cols) -->
+        <section class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold">Studio Ekstraksi Tautan</h2>
+                <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+                  Tempel URL dari YouTube, TikTok, Instagram, X, atau SoundCloud.
+                </p>
+              </div>
+              <button type="button" id="sampleBtn" class="text-xs font-semibold px-3 py-1.5 rounded-xl input-field hover:opacity-90 transition">
+                Isi Contoh Link
+              </button>
+            </div>
+
+            <!-- Input Row -->
+            <div class="flex flex-col sm:flex-row gap-2.5 mb-4">
+              <div class="relative flex-1">
+                <i class="ph-bold ph-link-simple absolute left-3.5 top-1/2 -translate-y-1/2 text-base" style="color: var(--text-faint);"></i>
+                <input
+                  id="urlInput"
+                  type="url"
+                  placeholder="https://www.youtube.com/watch?v=... atau link TikTok / IG"
+                  class="input-field w-full pl-10 pr-10 py-3.5 rounded-2xl text-sm"
+                />
+                <button type="button" id="clearInputBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-sm p-1 rounded-lg" style="color: var(--text-faint);" title="Hapus teks">
+                  <i class="ph-bold ph-x"></i>
+                </button>
+              </div>
+              <button type="button" id="pasteBtn" class="input-field px-4 py-3.5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition shrink-0">
+                <i class="ph-bold ph-clipboard-text"></i> Tempel
+              </button>
+            </div>
+
+            <!-- Mode Selector Tabs (Video vs Audio Musik) -->
+            <div class="grid grid-cols-2 gap-2.5 mb-4">
+              <button type="button" data-media-type="video" class="media-type-btn p-3.5 rounded-2xl border text-left transition-all accent-badge">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-sm flex items-center gap-2">
+                    <i class="ph-fill ph-video-camera accent-text text-lg"></i> Video HD
+                  </span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded-md input-field">MP4</span>
+                </div>
+                <p class="text-xs" style="color: var(--text-muted);">Simpan video jernih tanpa watermark</p>
+              </button>
+
+              <button type="button" data-media-type="audio" class="media-type-btn p-3.5 rounded-2xl border text-left transition-all input-field">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-sm flex items-center gap-2">
+                    <i class="ph-fill ph-music-notes accent-text text-lg"></i> Musik / Audio
+                  </span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded-md input-field">MP3</span>
+                </div>
+                <p class="text-xs" style="color: var(--text-muted);">Ekstrak lagu &amp; metadata otomatis</p>
+              </button>
+            </div>
+
+            <!-- Quality & Clipper Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <div>
+                <label for="qualitySelect" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-faint);">
+                  Kualitas &amp; Bitrate
+                </label>
+                <select id="qualitySelect" class="input-field w-full px-3.5 py-3 rounded-2xl text-sm font-medium">
+                  <option value="1080p Full HD • MP4">1080p Full HD (60fps) • MP4</option>
+                  <option value="720p HD • MP4">720p HD Hemat Kuota • MP4</option>
+                  <option value="480p SD • MP4">480p Ringan • MP4</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="trimPreset" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-faint);">
+                  Smart Clipper (Potong Durasi)
+                </label>
+                <select id="trimPreset" class="input-field w-full px-3.5 py-3 rounded-2xl text-sm font-medium">
+                  <option value="full">Durasi Penuh (Utuh)</option>
+                  <option value="hook">Ambil Bagian Hook / Reff (00:30 - 01:15)</option>
+                  <option value="custom">Atur Menit Manual...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Custom Trim Range (Hidden by default) -->
+            <div id="customTrimBox" class="hidden grid-cols-2 gap-3 mb-4 p-3.5 rounded-2xl input-field">
+              <div>
+                <label class="block text-[11px] font-bold mb-1" style="color: var(--text-muted);">Mulai (Menit:Detik)</label>
+                <input id="trimStart" type="text" value="00:15" class="input-field w-full px-3 py-2 rounded-xl text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold mb-1" style="color: var(--text-muted);">Selesai (Menit:Detik)</label>
+                <input id="trimEnd" type="text" value="01:00" class="input-field w-full px-3 py-2 rounded-xl text-xs font-mono" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Action CTA -->
+          <div>
+            <button type="button" id="queueSubmitBtn" class="accent-gradient w-full py-4 px-6 rounded-2xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 active:scale-[0.99] transition cursor-pointer">
+              <i class="ph-bold ph-download-simple text-lg"></i>
+              <span>Proses &amp; Tambah ke Antrean Unduhan</span>
+            </button>
+
+            <!-- Status Koneksi Singkat -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t" style="border-color: var(--border-line);">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold" style="color: var(--text-muted);">
+                <span class="px-2.5 py-1 rounded-full input-field">YouTube</span>
+                <span class="px-2.5 py-1 rounded-full input-field">TikTok</span>
+                <span class="px-2.5 py-1 rounded-full input-field">Instagram</span>
+                <span class="px-2.5 py-1 rounded-full input-field">X</span>
+              </div>
+              <button type="button" onclick="switchTab('settings')" class="text-xs font-semibold accent-text hover:underline">
+                Status API: <span id="studioApiStatus">Cek di Pengaturan</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column: Live Media Card Preview & Built-in Mini Player (5 cols) -->
+        <aside class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-bold">Inspeksi &amp; Pratinjau Target</h2>
+              <span id="platformBadge" class="text-xs font-bold px-3 py-1 rounded-full accent-badge">Menunggu Link</span>
+            </div>
+
+            <!-- Dynamic Visual Thumbnail Card -->
+            <div class="rounded-2xl overflow-hidden border mb-4 relative" style="border-color: var(--border-line); background: var(--bg-input);">
+              <div class="h-40 sm:h-44 relative flex flex-col items-center justify-center p-4 text-center overflow-hidden" style="background: linear-gradient(135deg, var(--accent-soft), rgba(6, 182, 212, 0.14));">
+                <div id="previewIconWrap" class="w-12 h-12 rounded-2xl accent-gradient flex items-center justify-center text-xl mb-2.5 shadow-lg">
+                  <i class="ph-fill ph-sparkle"></i>
+                </div>
+                <p id="previewTitle" class="font-bold text-sm line-clamp-2 max-w-xs">
+                  Tempel tautan untuk melihat detail media
+                </p>
+                <span id="previewChannel" class="text-xs mt-1" style="color: var(--text-muted);">
+                  Deteksi otomatis judul, durasi &amp; estimasi ukuran
+                </span>
+              </div>
+
+              <!-- Metadata Strip -->
+              <div class="grid grid-cols-3 divide-x text-center py-2.5 text-xs" style="border-color: var(--border-line);">
+                <div>
+                  <span class="block text-[10px] uppercase" style="color: var(--text-faint);">Format</span>
+                  <strong id="metaFormat" class="font-mono">MP4</strong>
+                </div>
+                <div>
+                  <span class="block text-[10px] uppercase" style="color: var(--text-faint);">Est. Ukuran</span>
+                  <strong id="metaSize" class="font-mono">~24.8 MB</strong>
+                </div>
+                <div>
+                  <span class="block text-[10px] uppercase" style="color: var(--text-faint);">Potongan</span>
+                  <strong id="metaClip" class="font-mono">Utuh</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Built-in Audio/Media Preview Synthesizer -->
+          <div class="rounded-2xl p-4 input-field">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <button type="button" id="previewPlayBtn" class="w-10 h-10 rounded-xl accent-gradient flex items-center justify-center shrink-0 active:scale-95 transition" title="Putar Pratinjau Audio">
+                  <i id="previewPlayIcon" class="ph-fill ph-play text-base"></i>
+                </button>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate" id="playerTrackTitle">Audio Monitor Siap</div>
+                  <div class="text-[11px]" style="color: var(--text-muted);" id="playerTrackSub">Klik play untuk uji pratinjau suara</div>
+                </div>
+              </div>
+
+              <!-- Animated Equalizer Bars -->
+              <div id="equalizer" class="flex items-end gap-1 h-5 shrink-0 opacity-40">
+                <span class="w-1 h-3 rounded-full" style="background: var(--accent);"></span>
+                <span class="w-1 h-5 rounded-full" style="background: var(--accent-alt);"></span>
+                <span class="w-1 h-2.5 rounded-full" style="background: var(--accent);"></span>
+                <span class="w-1 h-4 rounded-full" style="background: var(--accent-alt);"></span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- ========================================================================
+         HALAMAN 2: ANTREAN & PUSTAKA TERSIMPAN
+         ======================================================================== -->
+    <div id="tab-library" class="tab-section hidden">
+      <section class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <span>Manajer Antrean &amp; Pustaka Pribadi</span>
+              <span id="queueBadgeCount" class="text-xs font-mono px-2.5 py-0.5 rounded-full accent-badge">2</span>
+            </h2>
+            <p class="text-xs" style="color: var(--text-muted);">
+              Cari, putar pratinjau, salin ulang tautan asli, atau kelola daftar unduhanmu.
+            </p>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold accent-gradient">Semua</button>
+            <button type="button" data-filter="video" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold input-field">Video</button>
+            <button type="button" data-filter="audio" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold input-field">Musik</button>
+            <button type="button" id="clearCompletedBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold input-field hover:opacity-80 transition" title="Bersihkan yang selesai">
+              Bersihkan Selesai
+            </button>
+          </div>
+        </div>
+
+        <!-- Bar Pencarian Instan -->
+        <div class="relative mb-5">
+          <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-base" style="color: var(--text-faint);"></i>
+          <input
+            id="librarySearchInput"
+            type="search"
+            placeholder="Cari judul video, lagu, atau platform (YouTube, TikTok, IG)..."
+            class="input-field w-full pl-10 pr-4 py-3 rounded-2xl text-xs sm:text-sm"
+          />
+        </div>
+
+        <!-- Queue Container -->
+        <div id="queueContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </section>
+    </div>
+
+    <!-- ========================================================================
+         HALAMAN 3: PENGATURAN TEMA WARNA & API EKSTRAKTOR
+         ======================================================================== -->
+    <div id="tab-settings" class="tab-section hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Kartu Kustomisasi Warna & Tema -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold mb-1">Tampilan &amp; Palet Warna Pribadi</h2>
+            <p class="text-xs sm:text-sm mb-5" style="color: var(--text-muted);">
+              Pilih kombinasi warna aksen yang paling nyaman untuk penggunaan harian. Pilihanmu tersimpan otomatis.
+            </p>
+
+            <div class="space-y-4">
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-faint);">Palet Warna Aksen</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button type="button" data-accent-btn="emerald" class="accent-swatch p-3 rounded-2xl input-field flex items-center gap-3 text-left swatch-active">
+                    <span class="w-6 h-6 rounded-full shrink-0" style="background: linear-gradient(135deg, #10b981, #06b6d4);"></span>
+                    <span class="text-xs font-bold">Volt Emerald</span>
+                  </button>
+                  <button type="button" data-accent-btn="violet" class="accent-swatch p-3 rounded-2xl input-field flex items-center gap-3 text-left">
+                    <span class="w-6 h-6 rounded-full shrink-0" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);"></span>
+                    <span class="text-xs font-bold">Vortex Violet</span>
+                  </button>
+                  <button type="button" data-accent-btn="amber" class="accent-swatch p-3 rounded-2xl input-field flex items-center gap-3 text-left">
+                    <span class="w-6 h-6 rounded-full shrink-0" style="background: linear-gradient(135deg, #f59e0b, #f97316);"></span>
+                    <span class="text-xs font-bold">Solar Amber</span>
+                  </button>
+                  <button type="button" data-accent-btn="crimson" class="accent-swatch p-3 rounded-2xl input-field flex items-center gap-3 text-left">
+                    <span class="w-6 h-6 rounded-full shrink-0" style="background: linear-gradient(135deg, #f43f5e, #fb7185);"></span>
+                    <span class="text-xs font-bold">Crimson Pulse</span>
+                  </button>
+                  <button type="button" data-accent-btn="cobalt" class="accent-swatch p-3 rounded-2xl input-field flex items-center gap-3 text-left sm:col-span-2">
+                    <span class="w-6 h-6 rounded-full shrink-0" style="background: linear-gradient(135deg, #3b82f6, #38bdf8);"></span>
+                    <span class="text-xs font-bold">Ocean Cobalt</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-line);">
+            <span class="text-xs font-semibold" style="color: var(--text-muted);">Cadangkan / Pulihkan Riwayat:</span>
+            <div class="flex items-center gap-2">
+              <input id="importBackupInput" type="file" accept="application/json,.json" class="hidden" />
+              <button type="button" id="importBackupBtn" class="px-3 py-2 rounded-xl text-xs font-bold input-field hover:opacity-85 transition flex items-center gap-1.5">
+                <i class="ph-bold ph-download"></i> Impor JSON
+              </button>
+              <button type="button" id="exportBackupBtn" class="px-3 py-2 rounded-xl text-xs font-bold input-field hover:opacity-85 transition flex items-center gap-1.5">
+                <i class="ph-bold ph-export"></i> Ekspor JSON
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kartu Koneksi Mesin Ekstraktor -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h2 class="text-base sm:text-lg font-bold">Koneksi Mesin Ekstraktor</h2>
+              <span id="engineStatusBadge" class="px-2.5 py-1 rounded-lg accent-badge font-mono text-xs font-bold">Mode Lokal</span>
+            </div>
+            <p class="text-xs sm:text-sm mb-4" style="color: var(--text-muted);">
+              Tempelkan URL instance API (kompatibel Cobalt API) agar tombol unduh langsung menarik file video/MP3 asli. Kamu juga bisa menyimpan URL cadangan otomatis.
+            </p>
+
+            <div class="space-y-3">
+              <div>
+                <label for="apiEndpointInput" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-faint);">
+                  URL Endpoint API Utama
+                </label>
+                <input
+                  id="apiEndpointInput"
+                  type="url"
+                  placeholder="Contoh: https://api.cobalt.tools/"
+                  class="input-field w-full px-3.5 py-3 rounded-2xl font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label for="apiFallbackInput" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--text-faint);">
+                  URL Endpoint API Cadangan (Opsional)
+                </label>
+                <input
+                  id="apiFallbackInput"
+                  type="url"
+                  placeholder="URL API alternatif jika API utama sibuk"
+                  class="input-field w-full px-3.5 py-3 rounded-2xl font-mono text-xs"
+                />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="testApiBtn" class="input-field py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm hover:opacity-90 transition flex items-center justify-center gap-1.5">
+                  <i class="ph-bold ph-plugs-connected"></i> Tes Koneksi
+                </button>
+                <button type="button" id="saveApiBtn" class="accent-gradient py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm">
+                  Simpan API
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t text-xs" style="border-color: var(--border-line); color: var(--text-muted);">
+            <strong>Mode Penggunaan Pribadi:</strong> Seluruh riwayat tautan, tema, dan URL API disimpan secara lokal di perangkatmu sendiri.
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Footer with Creator Name -->
+    <footer class="mt-8 pb-4 text-center text-xs sm:text-sm" style="color: var(--text-faint);">
+      <p>
+        <strong style="color: var(--text-main);">VORTEX MEDIA STUDIO</strong> — Aplikasi Pengelola &amp; Pengunduh Media Lintas Platform.
+      </p>
+      <p class="mt-1">
+        Dirancang &amp; dikembangkan dengan sepenuh hati oleh <strong class="accent-text">Muhammad Nazrul Azhar</strong>.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       LOGIKA INTERAKTIF VORTEX MEDIA STUDIO
+       Oleh: Muhammad Nazrul Azhar
+       ========================================================================== */
+    const htmlRoot = document.documentElement;
+    const urlInput = document.getElementById('urlInput');
+    const clearInputBtn = document.getElementById('clearInputBtn');
+    const pasteBtn = document.getElementById('pasteBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const qualitySelect = document.getElementById('qualitySelect');
+    const trimPreset = document.getElementById('trimPreset');
+    const customTrimBox = document.getElementById('customTrimBox');
+    const trimStart = document.getElementById('trimStart');
+    const trimEnd = document.getElementById('trimEnd');
+    const queueSubmitBtn = document.getElementById('queueSubmitBtn');
+    const queueContainer = document.getElementById('queueContainer');
+    const queueBadgeCount = document.getElementById('queueBadgeCount');
+    const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+    const apiEndpointInput = document.getElementById('apiEndpointInput');
+    const saveApiBtn = document.getElementById('saveApiBtn');
+    const engineStatusBadge = document.getElementById('engineStatusBadge');
+    const studioApiStatus = document.getElementById('studioApiStatus');
+    const navQueueBadge = document.getElementById('navQueueBadge');
+    const librarySearchInput = document.getElementById('librarySearchInput');
+    const testApiBtn = document.getElementById('testApiBtn');
+    const exportBackupBtn = document.getElementById('exportBackupBtn');
+    const importBackupBtn = document.getElementById('importBackupBtn');
+    const importBackupInput = document.getElementById('importBackupInput');
+    const apiFallbackInput = document.getElementById('apiFallbackInput');
+    const mediaModal = document.getElementById('mediaModal');
+    const modalMediaTitle = document.getElementById('modalMediaTitle');
+    const modalMediaBody = document.getElementById('modalMediaBody');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const confirmModal = document.getElementById('confirmModal');
+    const confirmTitle = document.getElementById('confirmTitle');
+    const confirmMessage = document.getElementById('confirmMessage');
+    const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+    const confirmOkBtn = document.getElementById('confirmOkBtn');
+
+    // Sanitasi string agar aman dari karakter HTML khusus
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Modal Konfirmasi Kustom (Pengganti confirm bawaan browser)
+    let pendingConfirmAction = null;
+    function askConfirmation(title, message, onConfirm) {
+      confirmTitle.textContent = title;
+      confirmMessage.textContent = message;
+      pendingConfirmAction = onConfirm;
+      confirmModal.classList.remove('hidden');
+    }
+
+    function hideConfirmModal() {
+      confirmModal.classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    confirmCancelBtn.addEventListener('click', hideConfirmModal);
+    confirmModal.addEventListener('click', (e) => {
+      if (e.target === confirmModal) hideConfirmModal();
+    });
+    confirmOkBtn.addEventListener('click', () => {
+      const fn = pendingConfirmAction;
+      hideConfirmModal();
+      if (typeof fn === 'function') fn();
+    });
+
+    // Navigasi Tab Menu
+    function switchTab(tabName) {
+      if (!mediaModal.classList.contains('hidden')) {
+        closeMediaModal();
+      }
+      document.querySelectorAll('.tab-section').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-nav-tab') === tabName;
+        btn.classList.toggle('accent-gradient', isActive);
+        btn.classList.toggle('font-extrabold', isActive);
+        btn.style.color = isActive ? '' : 'var(--text-muted)';
+      });
+    }
+    window.switchTab = switchTab;
+
+    document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-nav-tab')));
+    });
+
+    // Elemen Pratinjau
+    const platformBadge = document.getElementById('platformBadge');
+    const previewTitle = document.getElementById('previewTitle');
+    const previewChannel = document.getElementById('previewChannel');
+    const metaFormat = document.getElementById('metaFormat');
+    const metaSize = document.getElementById('metaSize');
+    const metaClip = document.getElementById('metaClip');
+
+    // Elemen Mini Audio Player
+    const previewPlayBtn = document.getElementById('previewPlayBtn');
+    const previewPlayIcon = document.getElementById('previewPlayIcon');
+    const playerTrackTitle = document.getElementById('playerTrackTitle');
+    const playerTrackSub = document.getElementById('playerTrackSub');
+    const equalizer = document.getElementById('equalizer');
+
+    let selectedMediaType = 'video';
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let isPlayingPreview = false;
+    let audioCtx = null;
+    let synthInterval = null;
+    let savedApiEndpoint = localStorage.getItem('vortex_api_endpoint') || '';
+    let savedFallbackEndpoint = localStorage.getItem('vortex_api_fallback') || '';
+    const activeIntervals = new Map();
+
+    function syncApiStatusUI() {
+      const hasFallback = Boolean(savedFallbackEndpoint);
+      const label = savedApiEndpoint
+        ? (hasFallback ? 'API Aktif + Cadangan' : 'API Aktif')
+        : 'Mode Lokal';
+      engineStatusBadge.textContent = label;
+      if (studioApiStatus) studioApiStatus.textContent = label;
+    }
+
+    if (savedApiEndpoint) {
+      apiEndpointInput.value = savedApiEndpoint;
+    }
+    if (savedFallbackEndpoint) {
+      apiFallbackInput.value = savedFallbackEndpoint;
+    }
+    syncApiStatusUI();
+
+    saveApiBtn.addEventListener('click', () => {
+      savedApiEndpoint = apiEndpointInput.value.trim();
+      savedFallbackEndpoint = apiFallbackInput.value.trim();
+      localStorage.setItem('vortex_api_endpoint', savedApiEndpoint);
+      localStorage.setItem('vortex_api_fallback', savedFallbackEndpoint);
+      syncApiStatusUI();
+      showToast(savedApiEndpoint ? 'Pengaturan API ekstraktor tersimpan!' : 'Beralih ke mode pratinjau lokal', 'success');
+    });
+
+    testApiBtn.addEventListener('click', async () => {
+      const targetUrl = apiEndpointInput.value.trim() || apiFallbackInput.value.trim();
+      if (!targetUrl) {
+        apiEndpointInput.focus();
+        showToast('Masukkan URL endpoint API terlebih dahulu', 'warn');
+        return;
+      }
+      testApiBtn.disabled = true;
+      testApiBtn.textContent = 'Menguji...';
+      try {
+        const res = await fetch(targetUrl, { method: 'GET' });
+        if (res.ok || res.status === 405 || res.status === 400) {
+          showToast('Endpoint API merespons dan siap digunakan!', 'success');
+        } else {
+          showToast(`Server merespons dengan status ${res.status}`, 'warn');
+        }
+      } catch {
+        showToast('Gagal menjangkau API (periksa URL atau CORS)', 'warn');
+      } finally {
+        testApiBtn.disabled = false;
+        testApiBtn.innerHTML = '<i class="ph-bold ph-plugs-connected"></i> Tes Koneksi';
+      }
+    });
+
+    exportBackupBtn.addEventListener('click', () => {
+      const payload = {
+        app: 'VORTEX Media Studio',
+        creator: 'Muhammad Nazrul Azhar',
+        exportedAt: new Date().toISOString(),
+        items: queueItems
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `VORTEX_Backup_${Date.now()}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast('Backup JSON riwayat berhasil diunduh', 'success');
+    });
+
+    importBackupBtn.addEventListener('click', () => {
+      importBackupInput.click();
+    });
+
+    importBackupInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const importedList = Array.isArray(parsed) ? parsed : parsed.items;
+          if (!Array.isArray(importedList)) {
+            showToast('Format file backup JSON tidak dikenali', 'warn');
+            return;
+          }
+          const validItems = importedList
+            .filter((it) => it && typeof it.title === 'string')
+            .map((it, idx) => ({
+              id: it.id || `vx-imp-${Date.now()}-${idx}`,
+              sourceUrl: it.sourceUrl || '',
+              downloadUrl: it.downloadUrl || null,
+              title: it.title,
+              platform: it.platform || 'Web Media',
+              type: it.type === 'audio' ? 'audio' : 'video',
+              quality: it.quality || '1080p Full HD • MP4',
+              clip: it.clip || 'Utuh',
+              size: it.size || '12.0 MB',
+              progress: 100,
+              status: 'completed'
+            }));
+          queueItems = [...validItems, ...queueItems];
+          renderQueue();
+          switchTab('library');
+          showToast(`${validItems.length} item berhasil diimpor ke pustaka`, 'success');
+        } catch {
+          showToast('Gagal membaca file JSON backup', 'warn');
+        } finally {
+          importBackupInput.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Muat & Simpan Riwayat Pribadi di LocalStorage
+    const defaultItems = [
+      {
+        id: 'vx-101',
+        sourceUrl: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
+        downloadUrl: null,
+        title: 'Midnight Synthwave Session — Live Studio Set',
+        platform: 'YouTube',
+        type: 'audio',
+        quality: '320 kbps • MP3',
+        clip: 'Utuh',
+        size: '11.4 MB',
+        progress: 100,
+        status: 'completed'
+      },
+      {
+        id: 'vx-102',
+        sourceUrl: 'https://www.tiktok.com/@creatorstudio/video/739182739182',
+        downloadUrl: null,
+        title: 'Cinematic FPV Drone — Bromo Sunrise 4K',
+        platform: 'TikTok',
+        type: 'video',
+        quality: '1080p Full HD • MP4',
+        clip: 'Hook (00:30 - 01:15)',
+        size: '18.2 MB',
+        progress: 100,
+        status: 'completed'
+      }
+    ];
+
+    let queueItems = [];
+    try {
+      const stored = JSON.parse(localStorage.getItem('vortex_personal_queue') || 'null');
+      queueItems = Array.isArray(stored) ? stored : defaultItems;
+    } catch {
+      queueItems = defaultItems;
+    }
+
+    function persistQueue() {
+      try {
+        localStorage.setItem('vortex_personal_queue', JSON.stringify(queueItems));
+      } catch {
+        // Abaikan jika penyimpanan penuh
+      }
+    }
+
+    // Sistem Notifikasi Toast Non-Blocking (Perbaikan Bug Animasi & Pembersihan Otomatis)
+    function showToast(message, type = 'info') {
+      const toastBox = document.getElementById('toastBox');
+      if (!toastBox) return;
+      const toast = document.createElement('div');
+      toast.className = 'glass-card pointer-events-auto px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xl transition-all duration-300 translate-y-2 opacity-0';
+      const iconClass = type === 'success' ? 'ph-check-circle' : type === 'warn' ? 'ph-warning-circle' : 'ph-sparkle';
+      toast.innerHTML = `<i class="ph-fill ${iconClass} accent-text text-lg shrink-0"></i><span>${message}</span>`;
+      toastBox.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Pengaturan Dark / Light Mode (Tersimpan Permanen)
+    function applyThemeMode(mode) {
+      htmlRoot.setAttribute('data-theme', mode);
+      localStorage.setItem('vortex_theme_mode', mode);
+      document.querySelectorAll('[data-theme-btn]').forEach((b) => {
+        const isTarget = b.getAttribute('data-theme-btn') === mode;
+        b.classList.toggle('accent-gradient', isTarget);
+        b.style.color = isTarget ? '' : 'var(--text-muted)';
+      });
+    }
+
+    document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => applyThemeMode(btn.getAttribute('data-theme-btn')));
+    });
+
+    const savedThemeMode = localStorage.getItem('vortex_theme_mode');
+    if (savedThemeMode) applyThemeMode(savedThemeMode);
+
+    // Pengaturan Palet Warna Tema (Tersimpan Permanen)
+    function applyAccentPalette(accent, notify = false) {
+      htmlRoot.setAttribute('data-accent', accent);
+      localStorage.setItem('vortex_accent_palette', accent);
+      document.querySelectorAll('[data-accent-btn]').forEach((s) => {
+        const isTarget = s.getAttribute('data-accent-btn') === accent;
+        s.classList.toggle('swatch-active', isTarget);
+      });
+      if (notify) showToast(`Tema warna diganti ke ${accent.toUpperCase()}`);
+    }
+
+    document.querySelectorAll('[data-accent-btn]').forEach((swatch) => {
+      swatch.addEventListener('click', () => {
+        applyAccentPalette(swatch.getAttribute('data-accent-btn'), true);
+      });
+    });
+
+    const savedAccentPalette = localStorage.getItem('vortex_accent_palette');
+    if (savedAccentPalette) applyAccentPalette(savedAccentPalette, false);
+
+    // Pilihan Tipe Media (Video vs Musik)
+    function setMediaType(type) {
+      selectedMediaType = type;
+      document.querySelectorAll('[data-media-type]').forEach((btn) => {
+        const isTarget = btn.getAttribute('data-media-type') === type;
+        btn.classList.toggle('accent-badge', isTarget);
+        btn.classList.toggle('input-field', !isTarget);
+      });
+
+      if (type === 'video') {
+        qualitySelect.innerHTML = `
+          <option value="1080p Full HD • MP4">1080p Full HD (60fps) • MP4</option>
+          <option value="720p HD • MP4">720p HD Hemat Kuota • MP4</option>
+          <option value="480p SD • MP4">480p Ringan • MP4</option>
+        `;
+      } else {
+        qualitySelect.innerHTML = `
+          <option value="320 kbps Studio • MP3">320 kbps Studio Audio • MP3</option>
+          <option value="256 kbps AAC • M4A">256 kbps Jernih • M4A</option>
+          <option value="128 kbps Hemat • MP3">128 kbps Hemat Memori • MP3</option>
+        `;
+      }
+      updateInspector();
+    }
+
+    document.querySelectorAll('[data-media-type]').forEach((btn) => {
+      btn.addEventListener('click', () => setMediaType(btn.getAttribute('data-media-type')));
+    });
+
+    // Deteksi Platform Otomatis dari URL
+    function detectSource(url) {
+      const clean = url.toLowerCase();
+      if (clean.includes('youtube.com') || clean.includes('youtu.be')) return { name: 'YouTube', title: 'YouTube Video / Music Stream' };
+      if (clean.includes('tiktok.com')) return { name: 'TikTok', title: 'TikTok Short Video (No Watermark)' };
+      if (clean.includes('instagram.com')) return { name: 'Instagram', title: 'Instagram Reels / Post Media' };
+      if (clean.includes('twitter.com') || clean.includes('x.com')) return { name: 'X / Twitter', title: 'X Media Broadcast' };
+      if (clean.includes('soundcloud.com')) return { name: 'SoundCloud', title: 'SoundCloud Audio Track' };
+      if (url.trim().length > 4) return { name: 'Web Media', title: 'Tautan Media Terdeteksi' };
+      return { name: 'Menunggu Link', title: 'Tempel tautan untuk melihat detail media' };
+    }
+
+    function updateInspector() {
+      const val = urlInput.value.trim();
+      clearInputBtn.classList.toggle('hidden', !val);
+
+      const detected = detectSource(val);
+      platformBadge.textContent = detected.name;
+      previewTitle.textContent = val ? detected.title : 'Tempel tautan untuk melihat detail media';
+      previewChannel.textContent = val ? val : 'Deteksi otomatis judul, durasi & estimasi ukuran';
+
+      const qVal = qualitySelect.value;
+      metaFormat.textContent = qVal.split('•')[1]?.trim() || (selectedMediaType === 'video' ? 'MP4' : 'MP3');
+      metaSize.textContent = selectedMediaType === 'video' ? (qVal.includes('1080p') ? '~32.4 MB' : '~14.6 MB') : '~6.8 MB';
+
+      if (trimPreset.value === 'full') {
+        metaClip.textContent = 'Utuh';
+      } else if (trimPreset.value === 'hook') {
+        metaClip.textContent = '00:30-01:15';
+      } else {
+        metaClip.textContent = `${trimStart.value}-${trimEnd.value}`;
+      }
+    }
+
+    urlInput.addEventListener('input', updateInspector);
+    qualitySelect.addEventListener('change', updateInspector);
+    trimStart.addEventListener('input', updateInspector);
+    trimEnd.addEventListener('input', updateInspector);
+
+    trimPreset.addEventListener('change', () => {
+      const isCustom = trimPreset.value === 'custom';
+      customTrimBox.classList.toggle('hidden', !isCustom);
+      customTrimBox.classList.toggle('grid', isCustom);
+      updateInspector();
+    });
+
+    clearInputBtn.addEventListener('click', () => {
+      urlInput.value = '';
+      updateInspector();
+      urlInput.focus();
+    });
+
+    // Tombol Tempel Clipboard
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const clipText = await navigator.clipboard.readText();
+        if (clipText) {
+          urlInput.value = clipText.trim();
+          updateInspector();
+          showToast('Tautan berhasil ditempel dari clipboard', 'success');
+        } else {
+          showToast('Clipboard kosong, silakan ketik tautan', 'warn');
+        }
+      } catch {
+        urlInput.focus();
+        showToast('Tekan Ctrl+V / Tempel langsung di kolom URL');
+      }
+    });
+
+    // Contoh Tautan Cepat
+    const sampleLinks = [
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      'https://www.tiktok.com/@creatorstudio/video/739182739182',
+      'https://www.instagram.com/reel/C9xYzAbCdEf/'
+    ];
+    let sampleIdx = 0;
+    sampleBtn.addEventListener('click', () => {
+      urlInput.value = sampleLinks[sampleIdx % sampleLinks.length];
+      sampleIdx++;
+      updateInspector();
+      showToast('Contoh tautan dimuat ke studio');
+    });
+
+    // Mini Audio Synthesizer Preview (Tanpa URL Eksternal)
+    function togglePreviewAudio(trackName = 'VORTEX Ambient Preview') {
+      if (isPlayingPreview) {
+        isPlayingPreview = false;
+        clearInterval(synthInterval);
+        previewPlayIcon.className = 'ph-fill ph-play text-base';
+        playerTrackSub.textContent = 'Pratinjau dijeda';
+        equalizer.classList.add('opacity-40');
+        equalizer.querySelectorAll('span').forEach((bar) => bar.classList.remove('wave-bar'));
+        return;
+      }
+
+      isPlayingPreview = true;
+      playerTrackTitle.textContent = trackName;
+      playerTrackSub.textContent = 'Memutar pratinjau audio studio...';
+      previewPlayIcon.className = 'ph-fill ph-pause text-base';
+      equalizer.classList.remove('opacity-40');
+      equalizer.querySelectorAll('span').forEach((bar, i) => {
+        bar.style.animationDelay = `${i * 0.15}s`;
+        bar.classList.add('wave-bar');
+      });
+
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
+        let step = 0;
+        const playTone = () => {
+          if (!isPlayingPreview) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = notes[step % notes.length];
+          gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.36);
+          step++;
+        };
+        playTone();
+        synthInterval = setInterval(playTone, 420);
+      } catch {
+        // Fallback visual tetap berjalan jika browser membatasi WebAudio
+      }
+    }
+
+    previewPlayBtn.addEventListener('click', () => togglePreviewAudio());
+
+    // Pencarian Riwayat Pustaka
+    librarySearchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderQueue();
+    });
+
+    // Modal Pemutar Media Asli
+    function closeMediaModal() {
+      mediaModal.classList.add('hidden');
+      modalMediaBody.innerHTML = '';
+    }
+    closeModalBtn.addEventListener('click', closeMediaModal);
+    mediaModal.addEventListener('click', (e) => {
+      if (e.target === mediaModal) closeMediaModal();
+    });
+
+    // Render Daftar Antrean & Pustaka
+    function renderQueue() {
+      const filtered = queueItems.filter((item) => {
+        const matchesType = currentFilter === 'all' || item.type === currentFilter;
+        const matchesSearch =
+          !searchQuery ||
+          item.title.toLowerCase().includes(searchQuery) ||
+          item.platform.toLowerCase().includes(searchQuery) ||
+          (item.sourceUrl && item.sourceUrl.toLowerCase().includes(searchQuery));
+        return matchesType && matchesSearch;
+      });
+
+      queueBadgeCount.textContent = queueItems.length;
+      if (navQueueBadge) navQueueBadge.textContent = queueItems.length;
+      persistQueue();
+
+      if (filtered.length === 0) {
+        queueContainer.innerHTML = `
+          <div class="col-span-full text-center py-10 rounded-2xl input-field">
+            <i class="ph-duotone ph-tray text-3xl accent-text mb-2"></i>
+            <p class="text-sm font-semibold">Tidak ada media yang cocok</p>
+            <p class="text-xs mt-1" style="color: var(--text-muted);">Tempel tautan di menu Unduh atau ubah kata kunci pencarianmu.</p>
+          </div>
+        `;
+        return;
+      }
+
+      queueContainer.innerHTML = filtered
+        .map((item) => {
+          const isDone = item.status === 'completed';
+          const icon = item.type === 'video' ? 'ph-video-camera' : 'ph-music-notes';
+          const safeTitle = escapeHtml(item.title);
+          const safePlatform = escapeHtml(item.platform);
+          const safeQuality = escapeHtml(item.quality);
+          const safeClip = escapeHtml(item.clip);
+          const safeSize = escapeHtml(item.size);
+          return `
+            <article class="rounded-2xl p-4 input-field flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl accent-badge flex items-center justify-center shrink-0">
+                    <i class="ph-fill ${icon} accent-text text-lg"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-bold truncate" title="${safeTitle}">${safeTitle}</h3>
+                    <p class="text-xs mt-0.5 truncate" style="color: var(--text-muted);">
+                      ${safePlatform} • ${safeQuality} • ${safeClip}
+                    </p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg shrink-0 ${isDone ? 'accent-badge' : ''}">
+                  ${isDone ? safeSize : `${item.progress}%`}
+                </span>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-canvas);">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${item.progress}%; background: linear-gradient(90deg, var(--accent), var(--accent-alt));"></div>
+              </div>
+
+              <!-- Action Row -->
+              <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                <span class="text-[11px] font-semibold" style="color: var(--text-muted);">
+                  ${isDone ? (item.downloadUrl ? 'Stream asli siap diunduh' : 'Siap disimpan') : 'Mengekstrak stream...'}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="copyItemUrl('${item.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold glass-card hover:opacity-85 transition" title="Salin Link Asli">
+                    <i class="ph-bold ph-copy"></i>
+                  </button>
+                  <button type="button" onclick="deleteQueueItem('${item.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold glass-card hover:opacity-85 transition" title="Hapus Item">
+                    <i class="ph-bold ph-trash"></i>
+                  </button>
+                  <button type="button" onclick="playItemPreview('${item.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold glass-card hover:opacity-85 transition" title="Putar Pratinjau">
+                    <i class="ph-fill ph-play"></i>
+                  </button>
+                  <button type="button" onclick="saveFileDemo('${item.id}')" ${!isDone ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold accent-gradient disabled:opacity-40 transition">
+                    Simpan File
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // Helper permintaan ekstraksi ke endpoint API (utama lalu cadangan)
+    async function requestExtractorEndpoint(endpointUrl, rawUrl, itemType, qualityText) {
+      const res = await fetch(endpointUrl, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          url: rawUrl,
+          downloadMode: itemType === 'audio' ? 'audio' : 'auto',
+          audioFormat: 'mp3',
+          videoQuality: qualityText.includes('720p') ? '720' : qualityText.includes('480p') ? '480' : '1080'
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    // Simulasi Ekstraksi & Tambah ke Antrean
+    queueSubmitBtn.addEventListener('click', async () => {
+      const rawUrl = urlInput.value.trim();
+      if (!rawUrl) {
+        urlInput.focus();
+        showToast('Masukkan tautan video atau musik terlebih dahulu', 'warn');
+        return;
+      }
+
+      const detected = detectSource(rawUrl);
+      const id = 'vx-' + Date.now();
+      const newItem = {
+        id,
+        sourceUrl: rawUrl,
+        downloadUrl: null,
+        title: `${detected.title} (${rawUrl.slice(0, 28)}...)`,
+        platform: detected.name,
+        type: selectedMediaType,
+        quality: qualitySelect.value,
+        clip: metaClip.textContent,
+        size: metaSize.textContent.replace('~', ''),
+        progress: 12,
+        status: 'processing'
+      };
+
+      queueItems.unshift(newItem);
+      renderQueue();
+      switchTab('library');
+      showToast(`Memproses tautan ${detected.name}...`, 'success');
+
+      urlInput.value = '';
+      updateInspector();
+
+      // Jika Endpoint API Utama atau Cadangan diisi, coba ambil stream asli secara berurutan
+      const endpointsToTry = [savedApiEndpoint, savedFallbackEndpoint].filter(Boolean);
+      if (endpointsToTry.length > 0) {
+        newItem.progress = 45;
+        renderQueue();
+
+        for (let i = 0; i < endpointsToTry.length; i++) {
+          try {
+            const data = await requestExtractorEndpoint(endpointsToTry[i], rawUrl, newItem.type, newItem.quality);
+            if (data && data.url) {
+              newItem.downloadUrl = data.url;
+              if (data.filename) newItem.title = data.filename;
+              newItem.progress = 100;
+              newItem.status = 'completed';
+              renderQueue();
+              showToast(
+                i === 0
+                  ? 'Stream asli berhasil diekstrak! Klik Simpan File.'
+                  : 'Berhasil diekstrak lewat API cadangan!',
+                'success'
+              );
+              return;
+            }
+          } catch {
+            // Coba endpoint berikutnya jika ada
+          }
+        }
+        showToast('API tidak merespons/CORS, beralih ke paket tautan.', 'warn');
+      }
+
+      // Proses standar jika tanpa API eksternal
+      const interval = setInterval(() => {
+        const target = queueItems.find((x) => x.id === id);
+        if (!target) {
+          clearInterval(interval);
+          activeIntervals.delete(id);
+          return;
+        }
+        target.progress += Math.floor(Math.random() * 19) + 14;
+        if (target.progress >= 100) {
+          target.progress = 100;
+          target.status = 'completed';
+          clearInterval(interval);
+          activeIntervals.delete(id);
+          showToast(`Selesai diproses: ${target.platform}`, 'success');
+        }
+        renderQueue();
+      }, 360);
+      activeIntervals.set(id, interval);
+    });
+
+    // Global helper untuk tombol kartu antrean
+    window.playItemPreview = function (id) {
+      const item = queueItems.find((x) => x.id === id);
+      if (!item) return;
+
+      // Jika sudah memiliki downloadUrl asli dari API, putar langsung di modal media asli
+      if (item.downloadUrl) {
+        if (isPlayingPreview) togglePreviewAudio();
+        modalMediaTitle.textContent = item.title;
+        modalMediaBody.innerHTML = '';
+        if (item.type === 'video') {
+          const vid = document.createElement('video');
+          vid.src = item.downloadUrl;
+          vid.controls = true;
+          vid.autoplay = true;
+          vid.className = 'w-full max-h-80 rounded-xl bg-black';
+          modalMediaBody.appendChild(vid);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'p-6 w-full';
+          const aud = document.createElement('audio');
+          aud.src = item.downloadUrl;
+          aud.controls = true;
+          aud.autoplay = true;
+          aud.className = 'w-full';
+          wrap.appendChild(aud);
+          modalMediaBody.appendChild(wrap);
+        }
+        mediaModal.classList.remove('hidden');
+        return;
+      }
+
+      if (isPlayingPreview) togglePreviewAudio();
+      togglePreviewAudio(item.title);
+      showToast('Memutar audio monitor studio', 'info');
+    };
+
+    window.copyItemUrl = function (id) {
+      const item = queueItems.find((x) => x.id === id);
+      if (!item || !item.sourceUrl) {
+        showToast('Tidak ada tautan sumber tersimpan', 'warn');
+        return;
+      }
+      const tempInput = document.createElement('input');
+      tempInput.value = item.sourceUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      tempInput.remove();
+      showToast('Link asli disalin ke clipboard', 'success');
+    };
+
+    window.deleteQueueItem = function (id) {
+      const target = queueItems.find((x) => x.id === id);
+      if (!target) return;
+      askConfirmation(
+        'Hapus Item Riwayat',
+        `Hapus "${target.title}" dari daftar pustaka pribadimu?`,
+        () => {
+          if (activeIntervals.has(id)) {
+            clearInterval(activeIntervals.get(id));
+            activeIntervals.delete(id);
+          }
+          queueItems = queueItems.filter((x) => x.id !== id);
+          renderQueue();
+          showToast('Item dihapus dari pustaka');
+        }
+      );
+    };
+
+    window.saveFileDemo = function (id) {
+      const item = queueItems.find((x) => x.id === id);
+      if (!item) return;
+
+      // Jika sudah mendapat URL stream asli dari API, langsung unduh file media aslinya
+      if (item.downloadUrl) {
+        const directLink = document.createElement('a');
+        directLink.href = item.downloadUrl;
+        directLink.target = '_blank';
+        directLink.rel = 'noopener noreferrer';
+        directLink.download = item.title;
+        directLink.click();
+        showToast('Mengunduh file media asli sesuai URL...', 'success');
+        return;
+      }
+
+      const ext = item.type === 'video' ? 'mp4' : 'mp3';
+      const content = `VORTEX MEDIA STUDIO — Created by Muhammad Nazrul Azhar\nSource URL: ${item.sourceUrl || '-'}\nMedia: ${item.title}\nPlatform: ${item.platform}\nQuality: ${item.quality}\nClip: ${item.clip}\n\nCatatan: Isi URL API Ekstraktor pada menu Koneksi Mesin Ekstraktor untuk mengunduh file ${ext.toUpperCase()} langsung tanpa backend sendiri.\n`;
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `VORTEX_${item.platform}_${item.id}.${ext}.txt`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast('Info paket tautan disimpan. Hubungkan API untuk unduh media asli.', 'info');
+    };
+
+    // Filter Antrean
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('[data-filter]').forEach((b) => {
+          b.classList.remove('accent-gradient');
+          b.classList.add('input-field');
+        });
+        btn.classList.add('accent-gradient');
+        btn.classList.remove('input-field');
+        renderQueue();
+      });
+    });
+
+    // Bersihkan Item Selesai
+    clearCompletedBtn.addEventListener('click', () => {
+      const completedCount = queueItems.filter((item) => item.status === 'completed').length;
+      if (completedCount === 0) {
+        showToast('Tidak ada item selesai untuk dibersihkan', 'info');
+        return;
+      }
+      askConfirmation(
+        'Bersihkan Item Selesai',
+        `Hapus ${completedCount} item yang sudah selesai dari daftar pustaka?`,
+        () => {
+          queueItems = queueItems.filter((item) => item.status !== 'completed');
+          renderQueue();
+          showToast('Daftar item selesai dibersihkan');
+        }
+      );
+    });
+
+    // Inisialisasi Awal
+    updateInspector();
+    renderQueue();
+  </script>
+</body>
+</html>
