@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VOLT // STUDIO DECK — Brutalist Music &amp; YouTube Console</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Typography: Syne, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            chassis: '#111115',
+            surface: '#18181d',
+            borderHairline: '#27272f',
+            ivory: '#fafaf9',
+            amberVolt: '#f59e0b',
+            limePulse: '#a3e635',
+            signalRed: '#ef4444',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* =====================================================================
+       BRUTALIST-ANALOG STUDIO HARDWARE AESTHETICS
+       ===================================================================== */
+    :root {
+      --bg-obsidian: #09090b;
+      --bg-chassis: #111115;
+      --accent-amber: #f59e0b;
+      --accent-lime: #a3e635;
+      --text-ivory: #fafaf9;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-ivory);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(to right, rgba(250, 250, 249, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(250, 250, 249, 0.03) 1px, transparent 1px),
+        radial-gradient(circle at 85% 10%, rgba(245, 158, 11, 0.09), transparent 42%),
+        radial-gradient(circle at 12% 90%, rgba(163, 230, 53, 0.07), transparent 45%);
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2b36;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+
+    /* Brutalist Hardware Panel */
+    .hw-panel {
+      background: linear-gradient(180deg, #141419 0%, #0d0d11 100%);
+      border: 1px solid #27272f;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(250, 250, 249, 0.06);
+    }
+
+    .hw-inset {
+      background: #09090b;
+      border: 1px solid #22222a;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Tactile Physical Keys & Switches */
+    .hw-key {
+      background: linear-gradient(180deg, #1f1f26 0%, #141419 100%);
+      border: 1px solid #32323d;
+      box-shadow:
+        0 3px 0 #070709,
+        0 6px 14px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(250, 250, 249, 0.12);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .hw-key:hover {
+      border-color: #f59e0b;
+      color: #fafaf9;
+    }
+    .hw-key:active, .hw-key.is-pressed {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 #070709,
+        0 2px 5px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(250, 250, 249, 0.08);
+    }
+
+    .hw-key-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #09090b;
+      border: 1px solid #fde68a;
+      box-shadow:
+        0 3px 0 #78350f,
+        0 0 20px rgba(245, 158, 11, 0.35);
+    }
+    .hw-key-amber:hover {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+      color: #09090b;
+    }
+
+    .hw-key-active {
+      border-color: #a3e635 !important;
+      color: #a3e635 !important;
+      box-shadow:
+        0 2px 0 #070709,
+        0 0 14px rgba(163, 230, 53, 0.25),
+        inset 0 0 10px rgba(163, 230, 53, 0.12);
+    }
+
+    /* Precision Disc Platter */
+    .disc-platter {
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #0c0c0f 0px,
+          #0c0c0f 2px,
+          #19191f 3px,
+          #0c0c0f 4px
+        );
+      box-shadow:
+        0 0 0 2px #27272f,
+        0 14px 30px rgba(0, 0, 0, 0.85);
+      animation: spinDisc 7s linear infinite;
+      animation-play-state: paused;
+    }
+    .disc-platter.spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Tonearm */
+    .tonearm-pivot {
+      transform-origin: 78px 22px;
+      transform: rotate(-28deg);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .tonearm-pivot.active-arm {
+      transform: rotate(12deg);
+    }
+
+    /* Sliders */
+    input[type="range"].studio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].studio-range::-webkit-slider-runnable-track {
+      height: 6px;
+      background: #18181d;
+      border: 1px solid #32323d;
+      border-radius: 2px;
+    }
+    input[type="range"].studio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 18px;
+      border-radius: 2px;
+      background: #f59e0b;
+      border: 1px solid #fafaf9;
+      margin-top: -7px;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    }
+
+    /* VU Meter Bars */
+    .vu-bar {
+      width: 5px;
+      border-radius: 1px;
+      transition: height 0.1s ease, background-color 0.1s ease;
+    }
+
+    /* Splash Screen */
+    #splash-overlay {
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splash-overlay.dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%9A%80</text></svg>" />
+  <meta property="og:title" content="VOLT // STUDIO DECK — Brutalist Music & YouTube Console" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <style>html,body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent;}</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amberVolt selection:text-obsidian">
+
+  <!-- =====================================================================
+       SPLASH / MAIN LAUNCH MENU WITH CREATOR CREDIT
+       ===================================================================== -->
+  <div id="splash-overlay" class="fixed inset-0 z-50 bg-[#09090b] flex flex-col justify-between p-5 sm:p-8 overflow-y-auto">
+    <div class="w-full max-w-5xl mx-auto flex items-center justify-between border-b border-borderHairline pb-3 font-mono text-xs text-zinc-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 bg-limePulse inline-block"></span>
+        <span>VOLT.OS // AUDIO &amp; YOUTUBE DECK</span>
+      </div>
+      <span class="text-amberVolt">BUILD 2026.4</span>
+    </div>
+
+    <div class="w-full max-w-5xl mx-auto my-auto py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 border border-amberVolt/40 bg-amberVolt/10 text-amberVolt font-mono text-xs uppercase tracking-widest">
+          <span>Brutalist Analog-Digital Console</span>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-ivory leading-[1.02]">
+          VOLT <span class="text-amberVolt">//</span> STUDIO<br />DECK
+        </h1>
+
+        <p class="text-zinc-300 text-sm sm:text-base max-w-xl leading-relaxed">
+          Konsol musik &amp; video berbasis <strong class="text-ivory">YouTube IFrame Player API</strong> dengan deteksi error embed otomatis, <strong class="text-limePulse">Web Audio Synth Fallback</strong> saat preview/jaringan membatasi stream, profil Akun Google / sesi lokal, log riwayat tonton, dan editor lirik/mood.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button id="btn-launch-deck" class="hw-key-amber font-display font-bold text-xs sm:text-sm uppercase tracking-wider px-7 py-3.5 rounded-sm cursor-pointer">
+            Buka Studio Deck &rarr;
+          </button>
+          <button id="btn-launch-synth" class="hw-key font-mono text-xs uppercase tracking-wider px-5 py-3.5 rounded-sm text-limePulse cursor-pointer">
+            Tes Synth / Beat Langsung
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Geometric Hardware SVG Emblem -->
+      <div class="lg:col-span-5 flex flex-col items-center">
+        <div class="hw-panel p-5 w-full max-w-xs sm:max-w-sm rounded-sm">
+          <svg viewBox="0 0 320 220" class="w-full h-auto">
+            <rect x="4" y="4" width="312" height="212" fill="#0c0c10" stroke="#27272f" stroke-width="2" />
+            <line x1="4" y1="34" x2="316" y2="34" stroke="#27272f" stroke-width="1.5" />
+            <circle cx="18" cy="19" r="4" fill="#f59e0b" />
+            <text x="30" y="23" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="10">CH-01 // MASTER BUS</text>
+            <text x="242" y="23" fill="#a3e635" font-family="JetBrains Mono, monospace" font-size="10">READY</text>
+
+            <!-- Platter -->
+            <circle cx="118" cy="126" r="68" fill="#131318" stroke="#f59e0b" stroke-width="2" />
+            <circle cx="118" cy="126" r="52" fill="none" stroke="#27272f" stroke-width="1.5" stroke-dasharray="8 5" />
+            <circle cx="118" cy="126" r="34" fill="none" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.5" />
+            <circle cx="118" cy="126" r="18" fill="#1f1f27" stroke="#fafaf9" stroke-width="1.5" />
+            <circle cx="118" cy="126" r="5" fill="#f59e0b" />
+
+            <!-- Tonearm -->
+            <circle cx="252" cy="70" r="14" fill="#18181f" stroke="#52525b" stroke-width="2" />
+            <path d="M252 70 L215 148 L192 162" fill="none" stroke="#fafaf9" stroke-width="3" stroke-linecap="square" />
+            <rect x="180" y="156" width="16" height="10" transform="rotate(-25 188 161)" fill="#f59e0b" />
+          </svg>
+
+          <div class="mt-4 pt-3 border-t border-borderHairline flex items-center justify-between text-xs">
+            <span class="font-mono text-zinc-400">CREATOR</span>
+            <span class="font-semibold text-ivory">Muhammad Nazrul Azhar</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="w-full max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-borderHairline pt-3 font-mono text-xs text-zinc-400">
+      <span>Created by <strong class="text-amberVolt">Muhammad Nazrul Azhar</strong></span>
+      <span>YT IFRAME API + WEB AUDIO FALLBACK + LOCALSTORAGE</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOP HEADER BAR
+       ===================================================================== -->
+  <header class="w-full max-w-7xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button id="btn-open-splash" title="Menu Utama" class="hw-key px-3 py-2.5 rounded-sm font-mono text-xs text-amberVolt cursor-pointer">
+        MENU
+      </button>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-ivory">
+            VOLT <span class="text-amberVolt">//</span> STUDIO DECK
+          </span>
+          <span id="engine-badge" class="px-2 py-0.5 font-mono text-[10px] uppercase border border-zinc-700 bg-zinc-900 text-zinc-300">
+            INIT
+          </span>
+        </div>
+        <p class="font-mono text-[11px] text-zinc-400">
+          by <span class="text-ivory font-medium">Muhammad Nazrul Azhar</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Active Google / Local Profile Pill & Synth Quick Toggle -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="btn-quick-synth" class="hw-key px-3 py-2 rounded-sm font-mono text-xs flex items-center gap-2 cursor-pointer" title="Toggle Built-in Web Audio Synthesizer / Beat Fallback">
+        <span id="synth-led" class="w-2 h-2 bg-zinc-500 inline-block"></span>
+        <span>SYNTH GROOVE: <strong id="synth-state-label" class="text-zinc-300">OFF</strong></span>
+      </button>
+
+      <button id="btn-header-account" class="hw-key px-3 py-2 rounded-sm font-mono text-xs flex items-center gap-2 cursor-pointer" title="Kelola Profil Google & Sesi Lokal">
+        <span class="w-2 h-2 bg-amberVolt inline-block"></span>
+        <span id="header-account-label" class="max-w-[160px] truncate text-ivory">Guest Session</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN STUDIO WORKSPACE
+       ===================================================================== -->
+  <main class="w-full max-w-7xl mx-auto px-4 py-3 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT COLUMN (7 COLS): HARDWARE DECK, PLAYER & TRANSPORT -->
+    <section class="lg:col-span-7 hw-panel rounded-sm p-4 sm:p-6 space-y-5">
+
+      <!-- Track Readout & Real-Time / Simulated VU Meter -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-borderHairline">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 font-mono text-[11px] text-amberVolt mb-1">
+            <span id="deck-channel-tag">DECK A // YOUTUBE &amp; AUDIO</span>
+            <span id="track-counter" class="text-zinc-400">[01/05]</span>
+            <span id="track-meta-chip" class="px-1.5 py-0.2 bg-zinc-900 border border-zinc-700 text-limePulse text-[10px]">105 BPM • CHILL</span>
+          </div>
+          <h2 id="active-title" class="font-display font-bold text-lg sm:text-2xl text-ivory truncate">
+            Memuat Track...
+          </h2>
+          <p id="active-artist" class="text-xs sm:text-sm text-zinc-400 truncate">
+            Menyiapkan sumber audio
+          </p>
+        </div>
+
+        <!-- VU / Frequency Meter -->
+        <div class="hw-inset px-3 py-2 rounded-sm flex items-end gap-1 h-11 shrink-0" id="vu-meter" aria-hidden="true"></div>
+      </div>
+
+      <!-- Center Stage: Platter + YouTube Video Stage / Diagnostic Fallback -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+
+        <!-- Turntable Disc & Tonearm (5 cols) -->
+        <div class="md:col-span-5 flex flex-col items-center justify-center py-2">
+          <div class="relative w-48 h-48 sm:w-52 sm:h-52 rounded-full bg-[#0c0c10] border border-borderHairline p-2.5 flex items-center justify-center">
+            <div id="disc-platter" class="w-full h-full rounded-full disc-platter relative flex items-center justify-center overflow-hidden">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-amberVolt/70 bg-zinc-900 z-10">
+                <img id="disc-cover" src="https://placehold.co/240x240/111115/f59e0b?text=VOLT" alt="Cover" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/240x240/111115/f59e0b?text=DECK'" />
+              </div>
+              <div class="w-3.5 h-3.5 rounded-full bg-obsidian border border-ivory z-20 absolute"></div>
+            </div>
+
+            <!-- Tonearm -->
+            <div id="tonearm" class="tonearm-pivot absolute -top-2 -right-2 w-24 h-36 z-30">
+              <svg viewBox="0 0 100 150" class="w-full h-full">
+                <circle cx="78" cy="22" r="14" fill="#18181f" stroke="#f59e0b" stroke-width="2" />
+                <circle cx="78" cy="22" r="5" fill="#fafaf9" />
+                <path d="M78 22 L62 104 L42 122" fill="none" stroke="#e4e4e7" stroke-width="3.5" stroke-linecap="square" />
+                <rect x="33" y="117" width="14" height="9" transform="rotate(-35 40 121)" fill="#a3e635" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-center gap-2 font-mono text-[11px] text-zinc-400">
+            <span id="playback-mode-label">SOURCE: YOUTUBE IFRAME</span>
+          </div>
+        </div>
+
+        <!-- YouTube Video Monitor & Fallback Box (7 cols) -->
+        <div class="md:col-span-7 space-y-2">
+          <div class="flex items-center justify-between font-mono text-[11px] text-zinc-400">
+            <span>MONITOR // YT STREAM</span>
+            <a id="external-yt-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="text-amberVolt hover:underline flex items-center gap-1">
+              <span>Buka di YouTube &nearr;</span>
+            </a>
+          </div>
+
+          <div class="hw-inset rounded-sm overflow-hidden relative">
+            <div class="w-full h-[215px] bg-black relative">
+              <div id="yt-player-host" class="w-full h-full"></div>
+
+              <!-- Error / Sandbox Fallback Overlay (shown when YT errors or is blocked) -->
+              <div id="yt-fallback-banner" class="hidden absolute inset-0 bg-[#0c0c10]/95 p-4 flex flex-col justify-between border border-signalRed/50 z-20">
+                <div>
+                  <div class="flex items-center justify-between font-mono text-[11px] text-signalRed mb-1">
+                    <span id="yt-error-code">YT STREAM BLOCKED / ERROR</span>
+                    <span>FALLBACK READY</span>
+                  </div>
+                  <p id="yt-error-desc" class="text-xs text-zinc-300 leading-relaxed">
+                    Video ini mungkin membatasi pemutaran di luar YouTube (embed disabled) atau diblokir oleh sandbox preview/jaringan.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-2">
+                  <a id="fallback-open-yt" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="hw-key-amber px-3 py-2 rounded-sm font-mono text-[11px] font-bold uppercase">
+                    Putar di YouTube &nearr;
+                  </a>
+                  <button id="fallback-enable-synth" class="hw-key px-3 py-2 rounded-sm font-mono text-[11px] text-limePulse uppercase cursor-pointer">
+                    Aktifkan Synth Groove
+                  </button>
+                  <button id="fallback-skip-next" class="hw-key px-3 py-2 rounded-sm font-mono text-[11px] text-ivory uppercase cursor-pointer">
+                    Track Berikutnya &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between font-mono text-[10px] text-zinc-500">
+            <span id="active-yt-id">ID: -----------</span>
+            <span id="api-status-text">API: Loading...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seek Bar -->
+      <div class="pt-2 border-t border-borderHairline space-y-1.5">
+        <div class="flex items-center justify-between font-mono text-xs text-zinc-400">
+          <span id="time-elapsed" class="text-amberVolt">00:00</span>
+          <span class="text-[10px] uppercase tracking-wider text-zinc-500">Timeline Position</span>
+          <span id="time-duration">00:00</span>
+        </div>
+        <input type="range" id="seek-bar" min="0" max="100" value="0" step="0.2" class="studio-range w-full" aria-label="Seek timeline" />
+      </div>
+
+      <!-- Transport & Volume Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <!-- Shuffle & Repeat -->
+        <div class="flex items-center gap-2">
+          <button id="btn-shuffle" class="hw-key px-3 py-2.5 rounded-sm font-mono text-xs text-zinc-300 cursor-pointer" title="Shuffle">
+            SHUFFLE
+          </button>
+          <button id="btn-repeat" class="hw-key px-3 py-2.5 rounded-sm font-mono text-xs text-zinc-300 cursor-pointer" title="Repeat Mode">
+            RPT: <span id="repeat-mode-text">OFF</span>
+          </button>
+        </div>
+
+        <!-- Prev / Play-Pause / Next -->
+        <div class="flex items-center gap-2.5">
+          <button id="btn-prev" class="hw-key px-3.5 py-3 rounded-sm font-mono text-xs font-bold text-ivory cursor-pointer" title="Previous Track">
+            &laquo; PREV
+          </button>
+          <button id="btn-play-toggle" class="hw-key-amber px-6 py-3 rounded-sm font-display font-bold text-xs sm:text-sm uppercase tracking-wider cursor-pointer">
+            <span id="play-toggle-label">&#9654; PLAY</span>
+          </button>
+          <button id="btn-next" class="hw-key px-3.5 py-3 rounded-sm font-mono text-xs font-bold text-ivory cursor-pointer" title="Next Track">
+            NEXT &raquo;
+          </button>
+        </div>
+
+        <!-- Volume -->
+        <div class="hw-inset px-3 py-2 rounded-sm flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+          <button id="btn-mute-toggle" class="font-mono text-xs text-amberVolt cursor-pointer" title="Mute / Unmute">
+            <span id="mute-label">VOL</span>
+          </button>
+          <input type="range" id="volume-bar" min="0" max="100" value="80" class="studio-range w-24" aria-label="Volume" />
+          <span id="volume-readout" class="font-mono text-xs text-zinc-300 w-8 text-right">80%</span>
+        </div>
+      </div>
+
+      <!-- Built-in Web Audio Synthesizer / Beat Groove Strip -->
+      <div class="hw-inset p-3.5 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span class="text-limePulse font-bold">WEB AUDIO SYNTH &amp; PULSE</span>
+            <span class="text-zinc-500">// OFFLINE &amp; FALLBACK SOUND</span>
+          </div>
+          <p class="text-xs text-zinc-400">
+            Menghasilkan chord pad hangat &amp; ketukan drum sintetis langsung di browser (tanpa file eksternal) untuk uji suara atau saat stream YouTube diblokir.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="synth-preset-select" class="hw-inset px-2.5 py-2 rounded-sm font-mono text-xs text-ivory outline-none focus:border-limePulse">
+            <option value="lofi">Lo-Fi Pad + Kick</option>
+            <option value="synthwave">Amber Arp + Pulse</option>
+            <option value="ambient">Deep Sub Drone</option>
+          </select>
+          <button id="btn-toggle-synth" class="hw-key px-3.5 py-2 rounded-sm font-mono text-xs font-bold text-limePulse uppercase cursor-pointer">
+            START SYNTH
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (5 COLS): MULTI-MODE STUDIO RACK -->
+    <section class="lg:col-span-5 hw-panel rounded-sm p-4 sm:p-5 flex flex-col min-h-[580px] lg:h-[650px]">
+
+      <!-- 5 Studio Tabs -->
+      <div class="grid grid-cols-5 gap-1 hw-inset p-1 rounded-sm mb-4">
+        <button data-studio-tab="playlist" class="studio-tab py-2 px-1 rounded-sm font-mono text-[10px] sm:text-[11px] font-bold uppercase bg-amberVolt text-obsidian cursor-pointer">
+          PLAYLIST
+        </button>
+        <button data-studio-tab="add" class="studio-tab py-2 px-1 rounded-sm font-mono text-[10px] sm:text-[11px] font-bold uppercase text-zinc-400 hover:text-ivory cursor-pointer">
+          + LINK YT
+        </button>
+        <button data-studio-tab="lyrics" class="studio-tab py-2 px-1 rounded-sm font-mono text-[10px] sm:text-[11px] font-bold uppercase text-zinc-400 hover:text-ivory cursor-pointer">
+          LIRIK/MOOD
+        </button>
+        <button data-studio-tab="history" class="studio-tab py-2 px-1 rounded-sm font-mono text-[10px] sm:text-[11px] font-bold uppercase text-zinc-400 hover:text-ivory cursor-pointer">
+          RIWAYAT
+        </button>
+        <button data-studio-tab="account" class="studio-tab py-2 px-1 rounded-sm font-mono text-[10px] sm:text-[11px] font-bold uppercase text-zinc-400 hover:text-ivory cursor-pointer">
+          AKUN/JSON
+        </button>
+      </div>
+
+      <!-- TAB 1: PLAYLIST -->
+      <div id="tab-playlist" class="studio-panel flex-1 flex flex-col min-h-0 space-y-3">
+        <div class="flex items-center gap-2">
+          <input type="text" id="playlist-search" placeholder="Filter judul, artis, atau mood..." class="hw-inset flex-1 px-3 py-2 rounded-sm text-xs text-ivory placeholder-zinc-500 outline-none focus:border-amberVolt" />
+          <button id="btn-reset-defaults" class="hw-key px-3 py-2 rounded-sm font-mono text-[11px] text-zinc-300 hover:text-amberVolt cursor-pointer">
+            RESET
+          </button>
+        </div>
+
+        <div id="playlist-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+      </div>
+
+      <!-- TAB 2: ADD YOUTUBE TRACK -->
+      <div id="tab-add" class="studio-panel hidden flex-1 overflow-y-auto pr-1">
+        <form id="form-add-track" class="space-y-3">
+          <div class="hw-inset p-3 rounded-sm text-xs text-zinc-300 space-y-1">
+            <div class="font-mono text-[11px] text-amberVolt font-bold">SUPPORT FORMAT INPUT</div>
+            <p class="text-[11px] text-zinc-400">
+              Mendukung URL <code class="text-ivory">watch?v=...</code>, <code class="text-ivory">youtu.be/...</code>, <code class="text-ivory">shorts/...</code>, <code class="text-ivory">embed/...</code>, atau langsung 11 karakter Video ID.
+            </p>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] text-zinc-400 mb-1">YOUTUBE URL / VIDEO ID *</label>
+            <input type="text" id="new-yt-input" required placeholder="https://www.youtube.com/watch?v=jfKfPfyJRdk" class="hw-inset w-full px-3 py-2.5 rounded-sm text-xs text-ivory placeholder-zinc-600 outline-none focus:border-amberVolt" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">JUDUL LAGU *</label>
+              <input type="text" id="new-yt-title" required placeholder="Night Drive Beat" class="hw-inset w-full px-3 py-2.5 rounded-sm text-xs text-ivory placeholder-zinc-600 outline-none focus:border-amberVolt" />
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">ARTIS / CHANNEL *</label>
+              <input type="text" id="new-yt-artist" required placeholder="Studio Sessions" class="hw-inset w-full px-3 py-2.5 rounded-sm text-xs text-ivory placeholder-zinc-600 outline-none focus:border-amberVolt" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">BPM (OPSIONAL)</label>
+              <input type="number" id="new-yt-bpm" min="40" max="240" placeholder="110" class="hw-inset w-full px-3 py-2 rounded-sm text-xs text-ivory placeholder-zinc-600 outline-none focus:border-amberVolt" />
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">MOOD / VIBE</label>
+              <input type="text" id="new-yt-mood" placeholder="Focus / Neon" class="hw-inset w-full px-3 py-2 rounded-sm text-xs text-ivory placeholder-zinc-600 outline-none focus:border-amberVolt" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[11px] text-zinc-400 mb-1">LIRIK / CATATAN AWAL</label>
+            <textarea id="new-yt-lyrics" rows="3" placeholder="Tulis lirik atau catatan produksi..." class="hw-inset w-full px-3 py-2 rounded-sm text-xs text-ivory placeholder-zinc-600 outline-none focus:border-amberVolt resize-none"></textarea>
+          </div>
+
+          <button type="submit" class="hw-key-amber w-full py-3 rounded-sm font-display font-bold text-xs uppercase tracking-wider cursor-pointer">
+            + Tambah &amp; Simpan ke Akun Aktif
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 3: LIVE LYRICS & MOOD/BPM EDITOR -->
+      <div id="tab-lyrics" class="studio-panel hidden flex-1 flex flex-col min-h-0 space-y-3">
+        <div class="flex items-center justify-between border-b border-borderHairline pb-2">
+          <div class="min-w-0">
+            <span class="font-mono text-[10px] text-amberVolt uppercase">Liner Notes &amp; Live Editor</span>
+            <h3 id="editor-track-title" class="font-display font-bold text-sm text-ivory truncate">Judul Track</h3>
+          </div>
+          <button id="btn-save-lyrics" class="hw-key-amber px-3 py-1.5 rounded-sm font-mono text-[11px] font-bold uppercase cursor-pointer">
+            SIMPAN
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-mono text-[10px] text-zinc-400 mb-1">BPM</label>
+            <input type="number" id="editor-bpm" min="40" max="240" class="hw-inset w-full px-2.5 py-1.5 rounded-sm font-mono text-xs text-ivory outline-none focus:border-amberVolt" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-zinc-400 mb-1">MOOD / GENRE</label>
+            <input type="text" id="editor-mood" class="hw-inset w-full px-2.5 py-1.5 rounded-sm text-xs text-ivory outline-none focus:border-amberVolt" />
+          </div>
+        </div>
+
+        <textarea id="editor-lyrics-area" class="hw-inset flex-1 w-full p-3 rounded-sm text-xs sm:text-sm text-ivory leading-relaxed outline-none focus:border-amberVolt resize-none" placeholder="Ketik lirik lagu, chord progression, atau catatan tontonan di sini..."></textarea>
+      </div>
+
+      <!-- TAB 4: WATCH / LISTEN HISTORY LOG -->
+      <div id="tab-history" class="studio-panel hidden flex-1 flex flex-col min-h-0 space-y-3">
+        <div class="flex items-center justify-between border-b border-borderHairline pb-2">
+          <div>
+            <span class="font-mono text-[10px] text-limePulse uppercase">Session Log</span>
+            <h3 class="font-display font-bold text-sm text-ivory">Riwayat Lagu Diputar &amp; Ditonton</h3>
+          </div>
+          <button id="btn-clear-history" class="hw-key px-2.5 py-1.5 rounded-sm font-mono text-[10px] text-zinc-300 hover:text-signalRed cursor-pointer">
+            BERSIHKAN
+          </button>
+        </div>
+
+        <div id="history-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+      </div>
+
+      <!-- TAB 5: GOOGLE ACCOUNT PROFILE & JSON BACKUP/IMPORT -->
+      <div id="tab-account" class="studio-panel hidden flex-1 overflow-y-auto space-y-4 pr-1">
+        <!-- Honest Technical Explanation Card -->
+        <div class="hw-inset p-3 rounded-sm border border-amberVolt/30 space-y-1.5">
+          <div class="font-mono text-[11px] font-bold text-amberVolt uppercase">
+            Catatan Integrasi Akun Google &amp; Riwayat YouTube
+          </div>
+          <p class="text-[11px] text-zinc-300 leading-relaxed">
+            Embed YouTube standar di browser <strong class="text-ivory">tidak dapat menarik histori tontonan pribadi akun Google secara otomatis</strong> tanpa konfigurasi OAuth Client ID + YouTube Data API v3 di server/backend resmi.
+          </p>
+          <p class="text-[11px] text-zinc-400 leading-relaxed">
+            Sebagai solusinya, deck ini menyediakan <strong class="text-limePulse">Profil Akun Google / Sesi Lokal</strong> untuk memisahkan playlist &amp; log riwayat tonton per akun di browser, serta fitur <strong>Catat Link YT ke Riwayat</strong> dan <strong>Ekspor/Impor JSON</strong>.
+          </p>
+        </div>
+
+        <!-- Google / Local Profile Form -->
+        <div class="hw-inset p-3.5 rounded-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] text-zinc-400 uppercase">Profil Akun Google (Sesi)</span>
+            <span id="account-status-pill" class="px-2 py-0.5 font-mono text-[10px] bg-zinc-900 border border-zinc-700 text-zinc-300">GUEST</span>
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] text-zinc-400 mb-1">NAMA TAMPILAN AKUN</label>
+            <input type="text" id="account-name-input" placeholder="Contoh: Nazrul Azhar" class="hw-inset w-full px-3 py-2 rounded-sm text-xs text-ivory outline-none focus:border-amberVolt" />
+          </div>
+
+          <div>
+            <label class="block font-mono text-[10px] text-zinc-400 mb-1">EMAIL GOOGLE (OPSIONAL)</label>
+            <input type="email" id="account-email-input" placeholder="nama@gmail.com" class="hw-inset w-full px-3 py-2 rounded-sm text-xs text-ivory outline-none focus:border-amberVolt" />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-connect-account" class="hw-key-amber flex-1 py-2 rounded-sm font-mono text-xs font-bold uppercase cursor-pointer">
+              Hubungkan / Simpan Akun
+            </button>
+            <button id="btn-logout-account" class="hw-key px-3 py-2 rounded-sm font-mono text-xs text-zinc-300 hover:text-signalRed cursor-pointer">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Log External YouTube Watch Entry -->
+        <div class="hw-inset p-3.5 rounded-sm space-y-2.5">
+          <div class="font-mono text-[11px] text-limePulse uppercase">Catat Tontonan YouTube Manual ke Riwayat</div>
+          <div class="flex gap-2">
+            <input type="text" id="quick-log-yt-input" placeholder="Tempel link / ID YouTube yang baru ditonton..." class="hw-inset flex-1 px-3 py-2 rounded-sm text-xs text-ivory placeholder-zinc-600 outline-none focus:border-limePulse" />
+            <button id="btn-quick-log-yt" class="hw-key px-3 py-2 rounded-sm font-mono text-xs text-limePulse font-bold cursor-pointer">
+              CATAT
+            </button>
+          </div>
+        </div>
+
+        <!-- Export / Import JSON Playlist -->
+        <div class="hw-inset p-3.5 rounded-sm space-y-2.5">
+          <div class="font-mono text-[11px] text-amberVolt uppercase">Backup &amp; Restore Playlist (JSON)</div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-json" class="hw-key flex-1 py-2 rounded-sm font-mono text-xs text-ivory cursor-pointer">
+              &darr; Ekspor JSON
+            </button>
+            <button id="btn-copy-json" class="hw-key flex-1 py-2 rounded-sm font-mono text-xs text-amberVolt cursor-pointer">
+              Salin JSON
+            </button>
+          </div>
+          <textarea id="json-transfer-box" rows="3" placeholder="Tempel JSON playlist di sini untuk diimpor..." class="hw-inset w-full p-2.5 rounded-sm font-mono text-[11px] text-zinc-300 placeholder-zinc-600 outline-none focus:border-amberVolt resize-none"></textarea>
+          <button id="btn-import-json" class="hw-key w-full py-2 rounded-sm font-mono text-xs font-bold text-limePulse uppercase cursor-pointer">
+            &uarr; Impor JSON ke Playlist
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER & TOAST NOTIFICATION
+       ===================================================================== -->
+  <footer class="w-full max-w-7xl mx-auto px-4 py-3 mt-2 border-t border-borderHairline flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
+    <span class="font-mono text-[11px]">VOLT // STUDIO DECK — YouTube IFrame + Web Audio API</span>
+    <span>Crafted by <strong class="text-ivory">Muhammad Nazrul Azhar</strong></span>
+  </footer>
+
+  <!-- Toast Banner (No alert()) -->
+  <div id="toast-banner" class="fixed bottom-4 right-4 z-50 max-w-sm transform translate-y-24 opacity-0 transition-all duration-200 pointer-events-none">
+    <div class="hw-panel px-4 py-3 rounded-sm border-amberVolt/70 flex items-center gap-2.5">
+      <span id="toast-indicator" class="w-2 h-2 bg-amberVolt shrink-0"></span>
+      <span id="toast-text" class="text-xs text-ivory font-medium">Pesan</span>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No confirm()) -->
+  <div id="confirm-dialog" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
+    <div class="hw-panel max-w-sm w-full p-5 rounded-sm border-amberVolt/60 space-y-4">
+      <div class="font-mono text-xs text-amberVolt uppercase">Konfirmasi Reset</div>
+      <p id="confirm-dialog-msg" class="text-xs text-zinc-300 leading-relaxed">
+        Kembalikan playlist ke daftar bawaan?
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-no" class="hw-key px-4 py-2 rounded-sm font-mono text-xs text-zinc-300 cursor-pointer">Batal</button>
+        <button id="confirm-yes" class="hw-key-amber px-4 py-2 rounded-sm font-mono text-xs font-bold cursor-pointer">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION SCRIPT
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         1. DEFAULT TRACK PRESETS & SAFE STORAGE WRAPPER
+         ------------------------------------------------------------------- */
+      const DEFAULT_TRACKS = [
+        {
+          id: 'volt-1',
+          youtubeId: 'jfKfPfyJRdk',
+          title: 'lofi hip hop radio - beats to relax/study',
+          artist: 'Lofi Girl',
+          bpm: 86,
+          mood: 'Chill / Study',
+          lyrics: '[SESSION NOTE]\nWarm lofi chords & soft vinyl percussion for steady focus.',
+          custom: false
+        },
+        {
+          id: 'volt-2',
+          youtubeId: '4xDzrJKXOOY',
+          title: 'synthwave radio - beats to chill/game to',
+          artist: 'Lofi Girl',
+          bpm: 102,
+          mood: 'Synth / Night',
+          lyrics: '[SYNTH NOTE]\nAnalog arpeggios and crisp nocturnal grooves.',
+          custom: false
+        },
+        {
+          id: 'volt-3',
+          youtubeId: '5yx6BWlEVcY',
+          title: 'Chillhop Radio - jazzy & lofi hip hop beats',
+          artist: 'Chillhop Music',
+          bpm: 90,
+          mood: 'Jazzy / Vinyl',
+          lyrics: '[JAZZ NOTE]\nRhodes piano voicings over laid-back drums.',
+          custom: false
+        },
+        {
+          id: 'volt-4',
+          youtubeId: 'rUxyKA_-grg',
+          title: 'lofi hip hop radio - beats to sleep/chill to',
+          artist: 'Lofi Girl',
+          bpm: 74,
+          mood: 'Sleep / Ambient',
+          lyrics: '[AMBIENT NOTE]\nLow-pass textures for late-night wind down.',
+          custom: false
+        },
+        {
+          id: 'volt-5',
+          youtubeId: 'MVPTGNGiI-4',
+          title: 'Synthwave / Outrun / Retro Electro Mix',
+          artist: 'Astral Throb',
+          bpm: 118,
+          mood: 'Retro / Drive',
+          lyrics: '[OUTRUN NOTE]\nDriving basslines and 80s analog leads.',
+          custom: false
+        }
+      ];
+
+      const memoryFallbackStorage = new Map();
+
+      function safeReadStorage(key) {
+        try {
+          if (window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (err) {
+          // Restricted sandbox/privacy mode fallback
+        }
+        return memoryFallbackStorage.has(key) ? memoryFallbackStorage.get(key) : null;
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+            return true;
+          }
+        } catch (err) {
+          // Fallback to in-memory map if localStorage is blocked
+        }
+        memoryFallbackStorage.set(key, value);
+        return false;
+      }
+
+      /* -------------------------------------------------------------------
+         2. APPLICATION STATE
+         ------------------------------------------------------------------- */
+      const STATE_KEY = 'volt_studio_deck_state_v1';
+
+      let appState = {
+        account: {
+          connected: false,
+          name: 'Guest Session',
+          email: ''
+        },
+        tracks: DEFAULT_TRACKS.map(t => ({ ...t })),
+        history: [],
+        currentIndex: 0,
+        shuffle: false,
+        repeat: 'off', // 'off' | 'all' | 'one'
+        volume: 80,
+        muted: false
+      };
+
+      let ytPlayer = null;
+      let ytApiReady = false;
+      let ytPlayerReady = false;
+      let isYtPlaying = false;
+      let isSeeking = false;
+      let progressInterval = null;
+      let vuInterval = null;
+      let confirmCallback = null;
+
+      /* -------------------------------------------------------------------
+         3. BUILT-IN WEB AUDIO API SYNTHESIZER & BEAT PULSE FALLBACK
+         ------------------------------------------------------------------- */
+      let audioCtx = null;
+      let synthRunning = false;
+      let synthStepTimer = null;
+      let synthStep = 0;
+
+      const SYNTH_PATTERNS = {
+        lofi: {
+          tempoMs: 420,
+          chords: [
+            [261.63, 311.13, 392.00, 466.16], // Cm7
+            [207.65, 261.63, 311.13, 392.00], // Abmaj7
+            [174.61, 207.65, 261.63, 349.23], // Fm7
+            [196.00, 246.94, 293.66, 392.00]  // G7
+          ],
+          kickSteps: [0, 2, 5, 6]
+        },
+        synthwave: {
+          tempoMs: 260,
+          chords: [
+            [220.00, 261.63, 329.63, 440.00], // Am
+            [174.61, 220.00, 261.63, 349.23], // F
+            [130.81, 196.00, 261.63, 329.63], // C
+            [196.00, 246.94, 293.66, 392.00]  // G
+          ],
+          kickSteps: [0, 2, 4, 6]
+        },
+        ambient: {
+          tempoMs: 650,
+          chords: [
+            [146.83, 220.00, 261.63, 329.63], // Dm9
+            [130.81, 196.00, 246.94, 293.66], // Cmaj9
+            [110.00, 164.81, 220.00, 261.63], // Am9
+            [164.81, 246.94, 293.66, 392.00]  // Em7
+          ],
+          kickSteps: [0, 4]
+        }
+      };
+
+      function ensureAudioContext() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function triggerSynthNote(freq, durationSec, gainPeak, type = 'triangle') {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1150, now);
+
+        const volScale = appState.muted ? 0 : (appState.volume / 100);
+        const peak = Math.max(0.0001, gainPeak * volScale);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + durationSec + 0.02);
+      }
+
+      function triggerDrumKick() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+
+        const volScale = appState.muted ? 0 : (appState.volume / 100);
+        const peak = Math.max(0.0001, 0.24 * volScale);
+
+        gain.gain.setValueAtTime(peak, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      function startSynthGroove() {
+        const ctx = ensureAudioContext();
+        if (!ctx) {
+          showToast('Web Audio API tidak didukung di browser ini.', 'red');
+          return;
+        }
+        stopSynthGroove();
+        synthRunning = true;
+        synthStep = 0;
+
+        const presetKey = document.getElementById('synth-preset-select').value || 'lofi';
+        const pattern = SYNTH_PATTERNS[presetKey] || SYNTH_PATTERNS.lofi;
+
+        function tick() {
+          if (!synthRunning) return;
+          const chordIdx = Math.floor(synthStep / 8) % pattern.chords.length;
+          const stepInBar = synthStep % 8;
+          const chord = pattern.chords[chordIdx];
+
+          if (stepInBar === 0) {
+            chord.forEach((freq, idx) => {
+              triggerSynthNote(freq, (pattern.tempoMs * 7.5) / 1000, idx === 0 ? 0.07 : 0.04, 'triangle');
+            });
+          } else {
+            const arpFreq = chord[stepInBar % chord.length] * (stepInBar % 2 === 0 ? 1 : 0.5);
+            triggerSynthNote(arpFreq, (pattern.tempoMs * 1.1) / 1000, 0.035, 'sine');
+          }
+
+          if (pattern.kickSteps.includes(stepInBar)) {
+            triggerDrumKick();
+          }
+
+          synthStep++;
+        }
+
+        tick();
+        synthStepTimer = setInterval(tick, pattern.tempoMs);
+        updateSynthBadge();
+        updateDeckVisuals();
+        showToast(`Synth Groove (${presetKey.toUpperCase()}) aktif.`, 'lime');
+      }
+
+      function stopSynthGroove() {
+        synthRunning = false;
+        if (synthStepTimer) {
+          clearInterval(synthStepTimer);
+          synthStepTimer = null;
+        }
+        updateSynthBadge();
+        updateDeckVisuals();
+      }
+
+      function toggleSynthGroove() {
+        if (synthRunning) {
+          stopSynthGroove();
+          showToast('Synth Groove dihentikan.', 'amber');
+        } else {
+          startSynthGroove();
+        }
+      }
+
+      function updateSynthBadge() {
+        const led = document.getElementById('synth-led');
+        const label = document.getElementById('synth-state-label');
+        const btn = document.getElementById('btn-toggle-synth');
+        const quickBtn = document.getElementById('btn-quick-synth');
+
+        if (synthRunning) {
+          led.className = 'w-2 h-2 bg-limePulse inline-block';
+          label.textContent = 'ON';
+          label.className = 'text-limePulse';
+          btn.textContent = 'STOP SYNTH';
+          btn.classList.add('hw-key-active');
+          quickBtn.classList.add('hw-key-active');
+        } else {
+          led.className = 'w-2 h-2 bg-zinc-500 inline-block';
+          label.textContent = 'OFF';
+          label.className = 'text-zinc-300';
+          btn.textContent = 'START SYNTH';
+          btn.classList.remove('hw-key-active');
+          quickBtn.classList.remove('hw-key-active');
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         4. HELPER FUNCTIONS (URL PARSER, TIME, TOAST, MODAL)
+         ------------------------------------------------------------------- */
+      function parseYouTubeId(raw) {
+        if (!raw || typeof raw !== 'string') return null;
+        const clean = raw.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) {
+          return clean;
+        }
+        const match = clean.match(
+          /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i
+        );
+        return match ? match[1] : null;
+      }
+
+      function getThumb(youtubeId) {
+        return `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
+      }
+
+      function formatClock(sec) {
+        if (!sec || Number.isNaN(sec) || !Number.isFinite(sec) || sec < 0) return '00:00';
+        const total = Math.floor(sec);
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function showToast(message, tone = 'amber') {
+        const banner = document.getElementById('toast-banner');
+        const textEl = document.getElementById('toast-text');
+        const dotEl = document.getElementById('toast-indicator');
+
+        textEl.textContent = message;
+        dotEl.className = `w-2 h-2 shrink-0 ${
+          tone === 'lime' ? 'bg-limePulse' : tone === 'red' ? 'bg-signalRed' : 'bg-amberVolt'
+        }`;
+
+        banner.classList.remove('translate-y-24', 'opacity-0');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => {
+          banner.classList.add('translate-y-24', 'opacity-0');
+        }, 3200);
+      }
+
+      function openConfirm(message, onYes) {
+        document.getElementById('confirm-dialog-msg').textContent = message;
+        confirmCallback = onYes;
+        const dialog = document.getElementById('confirm-dialog');
+        dialog.classList.remove('hidden');
+        dialog.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const dialog = document.getElementById('confirm-dialog');
+        dialog.classList.add('hidden');
+        dialog.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      /* -------------------------------------------------------------------
+         5. STATE PERSISTENCE, ACCOUNT & HISTORY LOG
+         ------------------------------------------------------------------- */
+      function persistState() {
+        safeWriteStorage(STATE_KEY, JSON.stringify(appState));
+      }
+
+      function hydrateState() {
+        const raw = safeReadStorage(STATE_KEY);
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.account) {
+              appState.account = {
+                connected: Boolean(parsed.account.connected),
+                name: String(parsed.account.name || 'Guest Session'),
+                email: String(parsed.account.email || '')
+              };
+            }
+            if (Array.isArray(parsed.tracks) && parsed.tracks.length > 0) {
+              appState.tracks = parsed.tracks;
+            }
+            if (Array.isArray(parsed.history)) {
+              appState.history = parsed.history.slice(0, 60);
+            }
+            if (typeof parsed.currentIndex === 'number') {
+              appState.currentIndex = Math.max(0, Math.min(parsed.currentIndex, appState.tracks.length - 1));
+            }
+            appState.shuffle = Boolean(parsed.shuffle);
+            if (['off', 'all', 'one'].includes(parsed.repeat)) {
+              appState.repeat = parsed.repeat;
+            }
+            if (typeof parsed.volume === 'number') {
+              appState.volume = Math.max(0, Math.min(100, parsed.volume));
+            }
+            appState.muted = Boolean(parsed.muted);
+          }
+        } catch (err) {
+          console.warn('State parse fallback:', err);
+        }
+      }
+
+      function recordHistoryEntry(track, actionLabel = 'PLAYED') {
+        if (!track) return;
+        const entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          youtubeId: track.youtubeId,
+          title: track.title,
+          artist: track.artist,
+          action: actionLabel,
+          account: appState.account.connected ? appState.account.name : 'Guest Session',
+          timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+        };
+        appState.history.unshift(entry);
+        appState.history = appState.history.slice(0, 60);
+        persistState();
+        renderHistoryList();
+      }
+
+      function syncAccountUI() {
+        const headerLabel = document.getElementById('header-account-label');
+        const statusPill = document.getElementById('account-status-pill');
+        const nameInput = document.getElementById('account-name-input');
+        const emailInput = document.getElementById('account-email-input');
+
+        if (appState.account.connected) {
+          headerLabel.textContent = appState.account.name;
+          statusPill.textContent = 'CONNECTED';
+          statusPill.className = 'px-2 py-0.5 font-mono text-[10px] bg-limePulse/15 border border-limePulse text-limePulse';
+        } else {
+          headerLabel.textContent = 'Guest Session';
+          statusPill.textContent = 'GUEST';
+          statusPill.className = 'px-2 py-0.5 font-mono text-[10px] bg-zinc-900 border border-zinc-700 text-zinc-300';
+        }
+
+        nameInput.value = appState.account.connected ? appState.account.name : '';
+        emailInput.value = appState.account.email || '';
+      }
+
+      /* -------------------------------------------------------------------
+         6. VU METER & DECK VISUALS
+         ------------------------------------------------------------------- */
+      function buildVuMeter() {
+        const container = document.getElementById('vu-meter');
+        container.innerHTML = '';
+        for (let i = 0; i < 16; i++) {
+          const bar = document.createElement('div');
+          bar.className = 'vu-bar bg-zinc-700';
+          bar.style.height = '4px';
+          container.appendChild(bar);
+        }
+      }
+
+      function isAnySoundActive() {
+        return isYtPlaying || synthRunning;
+      }
+
+      function updateDeckVisuals() {
+        const platter = document.getElementById('disc-platter');
+        const tonearm = document.getElementById('tonearm');
+        const playLabel = document.getElementById('play-toggle-label');
+        const badge = document.getElementById('engine-badge');
+        const modeLabel = document.getElementById('playback-mode-label');
+
+        const active = isAnySoundActive();
+        platter.classList.toggle('spinning', active);
+        tonearm.classList.toggle('active-arm', active);
+
+        if (isYtPlaying) {
+          playLabel.innerHTML = '&#10074;&#10074; PAUSE';
+          badge.textContent = 'YT LIVE';
+          badge.className = 'px-2 py-0.5 font-mono text-[10px] uppercase border border-amberVolt bg-amberVolt/15 text-amberVolt';
+          modeLabel.textContent = 'SOURCE: YOUTUBE IFRAME';
+        } else if (synthRunning) {
+          playLabel.innerHTML = '&#9654; PLAY YT';
+          badge.textContent = 'SYNTH ON';
+          badge.className = 'px-2 py-0.5 font-mono text-[10px] uppercase border border-limePulse bg-limePulse/15 text-limePulse';
+          modeLabel.textContent = 'SOURCE: WEB AUDIO SYNTH';
+        } else {
+          playLabel.innerHTML = '&#9654; PLAY';
+          badge.textContent = 'STANDBY';
+          badge.className = 'px-2 py-0.5 font-mono text-[10px] uppercase border border-zinc-700 bg-zinc-900 text-zinc-300';
+          modeLabel.textContent = 'SOURCE: YOUTUBE IFRAME';
+        }
+
+        renderPlaylist();
+      }
+
+      function startVuLoop() {
+        if (vuInterval) clearInterval(vuInterval);
+        vuInterval = setInterval(() => {
+          const bars = document.querySelectorAll('#vu-meter .vu-bar');
+          const active = isAnySoundActive();
+          bars.forEach((bar, idx) => {
+            if (!active) {
+              bar.style.height = '4px';
+              bar.style.backgroundColor = '#3f3f46';
+              return;
+            }
+            const h = Math.floor(Math.random() * 24) + 5;
+            bar.style.height = `${h}px`;
+            if (idx >= 12) {
+              bar.style.backgroundColor = '#ef4444';
+            } else if (idx >= 8) {
+              bar.style.backgroundColor = '#f59e0b';
+            } else {
+              bar.style.backgroundColor = '#a3e635';
+            }
+          });
+        }, 120);
+      }
+
+      /* -------------------------------------------------------------------
+         7. YOUTUBE IFRAME PLAYER API & ERROR HANDLING
+         ------------------------------------------------------------------- */
+      function hideYtFallback() {
+        document.getElementById('yt-fallback-banner').classList.add('hidden');
+      }
+
+      function showYtFallback(errorCode) {
+        const banner = document.getElementById('yt-fallback-banner');
+        const codeEl = document.getElementById('yt-error-code');
+        const descEl = document.getElementById('yt-error-desc');
+        const openLink = document.getElementById('fallback-open-yt');
+        const track = appState.tracks[appState.currentIndex];
+
+        if (track) {
+          openLink.href = `https://www.youtube.com/watch?v=${track.youtubeId}`;
+        }
+
+        codeEl.textContent = `YT ERROR ${errorCode || 'EMBED'}`;
+        if (errorCode === 101 || errorCode === 150) {
+          descEl.textContent = 'Pemilik video menonaktifkan pemutaran di situs/preview luar (Error 150/101). Klik "Putar di YouTube" atau aktifkan Synth Groove.';
+        } else if (errorCode === 2) {
+          descEl.textContent = 'ID video YouTube tidak valid atau tidak ditemukan (Error 2).';
+        } else {
+          descEl.textContent = 'Stream YouTube terhambat (sandbox/jaringan/embed). Gunakan tombol "Putar di YouTube" atau Synth Groove.';
+        }
+
+        banner.classList.remove('hidden');
+      }
+
+      function loadYouTubeScriptOnce() {
+        if (window.YT && window.YT.Player) {
+          initYouTubePlayer();
+          return;
+        }
+        if (document.getElementById('yt-iframe-api-script')) return;
+
+        const script = document.createElement('script');
+        script.id = 'yt-iframe-api-script';
+        script.src = 'https://www.youtube.com/iframe_api';
+        script.async = true;
+        script.onerror = () => {
+          document.getElementById('api-status-text').textContent = 'API: Blocked / Offline';
+          showYtFallback('API_BLOCKED');
+        };
+        document.head.appendChild(script);
+      }
+
+      function initYouTubePlayer() {
+        if (ytPlayer || !window.YT || !window.YT.Player) return;
+        const firstTrack = appState.tracks[appState.currentIndex] || DEFAULT_TRACKS[0];
+
+        try {
+          ytPlayer = new window.YT.Player('yt-player-host', {
+            width: '100%',
+            height: '100%',
+            videoId: firstTrack.youtubeId,
+            playerVars: {
+              autoplay: 0,
+              controls: 1,
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1
+            },
+            events: {
+              onReady: (event) => {
+                ytPlayerReady = true;
+                document.getElementById('api-status-text').textContent = 'API: Ready';
+                event.target.setVolume(appState.volume);
+                if (appState.muted) event.target.mute();
+                startProgressPolling();
+              },
+              onStateChange: (event) => {
+                if (!window.YT || !window.YT.PlayerState) return;
+                const state = event.data;
+                if (state === window.YT.PlayerState.PLAYING) {
+                  hideYtFallback();
+                  isYtPlaying = true;
+                  updateDeckVisuals();
+                } else if (state === window.YT.PlayerState.PAUSED) {
+                  isYtPlaying = false;
+                  updateDeckVisuals();
+                } else if (state === window.YT.PlayerState.ENDED) {
+                  isYtPlaying = false;
+                  updateDeckVisuals();
+                  onTrackFinished();
+                }
+              },
+              onError: (event) => {
+                isYtPlaying = false;
+                updateDeckVisuals();
+                showYtFallback(event.data);
+              }
+            }
+          });
+          ytApiReady = true;
+        } catch (err) {
+          document.getElementById('api-status-text').textContent = 'API: Init Error';
+          showYtFallback('INIT_ERR');
+        }
+      }
+
+      window.onYouTubeIframeAPIReady = function () {
+        ytApiReady = true;
+        initYouTubePlayer();
+      };
+
+      function startProgressPolling() {
+        if (progressInterval) clearInterval(progressInterval);
+        progressInterval = setInterval(() => {
+          if (!ytPlayerReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+          if (isSeeking) return;
+
+          try {
+            const cur = ytPlayer.getCurrentTime() || 0;
+            const dur = ytPlayer.getDuration() || 0;
+            document.getElementById('time-elapsed').textContent = formatClock(cur);
+            document.getElementById('time-duration').textContent = dur > 0 ? formatClock(dur) : 'LIVE';
+
+            if (dur > 0) {
+              document.getElementById('seek-bar').value = ((cur / dur) * 100).toFixed(1);
+            } else {
+              document.getElementById('seek-bar').value = 0;
+            }
+          } catch (err) {
+            // Ignore transient player polling errors
+          }
+        }, 500);
+      }
+
+      /* -------------------------------------------------------------------
+         8. TRACK SELECTION, PLAYBACK & LYRICS EDITOR SYNC
+         ------------------------------------------------------------------- */
+      function syncTrackUI() {
+        const track = appState.tracks[appState.currentIndex];
+        if (!track) return;
+
+        document.getElementById('active-title').textContent = track.title;
+        document.getElementById('active-artist').textContent = track.artist;
+        document.getElementById('track-counter').textContent = `[${String(appState.currentIndex + 1).padStart(2, '0')}/${String(appState.tracks.length).padStart(2, '0')}]`;
+        document.getElementById('track-meta-chip').textContent = `${track.bpm || 95} BPM • ${(track.mood || 'STUDIO').toUpperCase()}`;
+        document.getElementById('active-yt-id').textContent = `ID: ${track.youtubeId}`;
+        document.getElementById('disc-cover').src = getThumb(track.youtubeId);
+
+        const ytUrl = `https://www.youtube.com/watch?v=${track.youtubeId}`;
+        document.getElementById('external-yt-link').href = ytUrl;
+        document.getElementById('fallback-open-yt').href = ytUrl;
+
+        // Sync Lyrics & Mood Editor
+        document.getElementById('editor-track-title').textContent = track.title;
+        document.getElementById('editor-bpm').value = track.bpm || '';
+        document.getElementById('editor-mood').value = track.mood || '';
+        document.getElementById('editor-lyrics-area').value = track.lyrics || '';
+
+        document.getElementById('seek-bar').value = 0;
+        document.getElementById('time-elapsed').textContent = '00:00';
+        document.getElementById('time-duration').textContent = '00:00';
+      }
+
+      function selectAndPlayTrack(index, shouldAutoPlay = true, logAction = 'PLAYED') {
+        if (index < 0 || index >= appState.tracks.length) return;
+        appState.currentIndex = index;
+        hideYtFallback();
+        syncTrackUI();
+        recordHistoryEntry(appState.tracks[index], logAction);
+        persistState();
+        renderPlaylist();
+
+        if (ytPlayerReady && ytPlayer) {
+          try {
+            if (shouldAutoPlay) {
+              ytPlayer.loadVideoById(appState.tracks[index].youtubeId);
+            } else {
+              ytPlayer.cueVideoById(appState.tracks[index].youtubeId);
+              isYtPlaying = false;
+              updateDeckVisuals();
+            }
+          } catch (err) {
+            showYtFallback('LOAD_ERR');
+          }
+        }
+      }
+
+      function toggleYouTubePlay() {
+        const track = appState.tracks[appState.currentIndex];
+        if (!ytPlayerReady || !ytPlayer) {
+          // If YouTube IFrame hasn't initialized (e.g., restricted sandbox), offer instant synth feedback
+          if (!synthRunning) {
+            startSynthGroove();
+            showYtFallback('IFRAME_UNREADY');
+          } else {
+            stopSynthGroove();
+          }
+          return;
+        }
+
+        try {
+          const playerState = ytPlayer.getPlayerState();
+          if (window.YT && window.YT.PlayerState && playerState === window.YT.PlayerState.PLAYING) {
+            ytPlayer.pauseVideo();
+          } else {
+            hideYtFallback();
+            ytPlayer.playVideo();
+            recordHistoryEntry(track, 'PLAYED');
+          }
+        } catch (err) {
+          showYtFallback('CTRL_ERR');
+        }
+      }
+
+      function goNextTrack(autoPlay = true) {
+        if (appState.tracks.length === 0) return;
+        let nextIdx;
+        if (appState.shuffle && appState.tracks.length > 1) {
+          do {
+            nextIdx = Math.floor(Math.random() * appState.tracks.length);
+          } while (nextIdx === appState.currentIndex);
+        } else {
+          nextIdx = (appState.currentIndex + 1) % appState.tracks.length;
+        }
+        selectAndPlayTrack(nextIdx, autoPlay, appState.shuffle ? 'SHUFFLE' : 'NEXT');
+      }
+
+      function goPrevTrack() {
+        if (appState.tracks.length === 0) return;
+        if (ytPlayerReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && ytPlayer.getCurrentTime() > 4) {
+          ytPlayer.seekTo(0, true);
+          return;
+        }
+        const prevIdx = (appState.currentIndex - 1 + appState.tracks.length) % appState.tracks.length;
+        selectAndPlayTrack(prevIdx, true, 'PREV');
+      }
+
+      function onTrackFinished() {
+        if (appState.repeat === 'one') {
+          if (ytPlayerReady && ytPlayer) {
+            ytPlayer.seekTo(0, true);
+            ytPlayer.playVideo();
+          }
+        } else if (appState.repeat === 'all' || appState.shuffle) {
+          goNextTrack(true);
+        } else if (appState.currentIndex < appState.tracks.length - 1) {
+          goNextTrack(true);
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         9. RENDER PLAYLIST & HISTORY LISTS
+         ------------------------------------------------------------------- */
+      function renderPlaylist() {
+        const listEl = document.getElementById('playlist-list');
+        const query = (document.getElementById('playlist-search').value || '').trim().toLowerCase();
+        listEl.innerHTML = '';
+
+        const items = appState.tracks
+          .map((track, idx) => ({ track, idx }))
+          .filter(({ track }) =>
+            track.title.toLowerCase().includes(query) ||
+            track.artist.toLowerCase().includes(query) ||
+            (track.mood || '').toLowerCase().includes(query)
+          );
+
+        if (items.length === 0) {
+          listEl.innerHTML = `<div class="hw-inset p-6 text-center font-mono text-xs text-zinc-500">Tidak ada track ditemukan.</div>`;
+          return;
+        }
+
+        items.forEach(({ track, idx }) => {
+          const active = idx === appState.currentIndex;
+          const row = document.createElement('div');
+          row.className = `flex items-center gap-3 p-2.5 rounded-sm border transition cursor-pointer ${
+            active
+              ? 'bg-amberVolt/10 border-amberVolt text-ivory'
+              : 'bg-[#0d0d12] border-borderHairline hover:border-zinc-500 text-zinc-200'
+          }`;
+
+          row.innerHTML = `
+            <img src="${getThumb(track.youtubeId)}" alt="${track.title}" class="w-12 h-10 object-cover rounded-sm border border-zinc-800 shrink-0" onerror="this.src='https://placehold.co/120x90/111115/f59e0b?text=YT'" />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="${active ? 'text-amberVolt font-bold' : 'text-zinc-500'}">#${String(idx + 1).padStart(2, '0')}</span>
+                <span class="text-limePulse">${track.bpm || 95} BPM</span>
+                ${track.custom ? '<span class="text-amberVolt">[CUSTOM]</span>' : ''}
+              </div>
+              <div class="text-xs sm:text-sm font-semibold truncate">${track.title}</div>
+              <div class="text-[11px] text-zinc-400 truncate">${track.artist} • ${track.mood || 'Studio'}</div>
+            </div>
+            ${track.custom ? `<button data-remove-idx="${idx}" title="Hapus Track" class="remove-track-btn px-2 py-1.5 font-mono text-[10px] text-zinc-400 hover:text-signalRed cursor-pointer">DEL</button>` : ''}
+          `;
+
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.remove-track-btn')) return;
+            selectAndPlayTrack(idx, true, 'SELECTED');
+          });
+
+          const delBtn = row.querySelector('.remove-track-btn');
+          if (delBtn) {
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (appState.tracks.length <= 1) {
+                showToast('Minimal harus ada 1 track di playlist.', 'red');
+                return;
+              }
+              const removed = appState.tracks.splice(idx, 1)[0];
+              if (idx < appState.currentIndex) {
+                appState.currentIndex--;
+              } else if (idx === appState.currentIndex) {
+                appState.currentIndex = appState.currentIndex % appState.tracks.length;
+                syncTrackUI();
+              }
+              persistState();
+              renderPlaylist();
+              showToast(`Track "${removed.title}" dihapus.`, 'amber');
+            });
+          }
+
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderHistoryList() {
+        const container = document.getElementById('history-list');
+        container.innerHTML = '';
+
+        if (!appState.history || appState.history.length === 0) {
+          container.innerHTML = `<div class="hw-inset p-6 text-center font-mono text-xs text-zinc-500">Belum ada riwayat putar/tonton.</div>`;
+          return;
+        }
+
+        appState.history.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'hw-inset p-2.5 rounded-sm flex items-center justify-between gap-2';
+          card.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 font-mono text-[10px] text-zinc-400">
+                <span class="text-limePulse">${item.timestamp}</span>
+                <span class="text-amberVolt">${item.action}</span>
+                <span class="truncate">${item.account}</span>
+              </div>
+              <div class="text-xs font-medium text-ivory truncate">${item.title}</div>
+              <div class="text-[10px] font-mono text-zinc-500 truncate">ID: ${item.youtubeId} • ${item.artist}</div>
+            </div>
+            <button data-replay-id="${item.youtubeId}" data-replay-title="${encodeURIComponent(item.title)}" data-replay-artist="${encodeURIComponent(item.artist)}" class="replay-hist-btn hw-key px-2.5 py-1.5 rounded-sm font-mono text-[10px] text-amberVolt shrink-0 cursor-pointer">
+              PUTAR
+            </button>
+          `;
+
+          card.querySelector('.replay-hist-btn').addEventListener('click', () => {
+            const existingIdx = appState.tracks.findIndex(t => t.youtubeId === item.youtubeId);
+            if (existingIdx !== -1) {
+              selectAndPlayTrack(existingIdx, true, 'REPLAY');
+            } else {
+              appState.tracks.push({
+                id: `hist-${Date.now()}`,
+                youtubeId: item.youtubeId,
+                title: item.title,
+                artist: item.artist,
+                bpm: 100,
+                mood: 'History',
+                lyrics: '',
+                custom: true
+              });
+              selectAndPlayTrack(appState.tracks.length - 1, true, 'REPLAY');
+            }
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         10. EVENT WIRING
+         ------------------------------------------------------------------- */
+      function bindEvents() {
+        // Splash screen controls
+        document.getElementById('btn-launch-deck').addEventListener('click', () => {
+          document.getElementById('splash-overlay').classList.add('dismissed');
+        });
+        document.getElementById('btn-launch-synth').addEventListener('click', () => {
+          document.getElementById('splash-overlay').classList.add('dismissed');
+          startSynthGroove();
+        });
+        document.getElementById('btn-open-splash').addEventListener('click', () => {
+          document.getElementById('splash-overlay').classList.remove('dismissed');
+        });
+
+        // Header quick actions
+        document.getElementById('btn-quick-synth').addEventListener('click', toggleSynthGroove);
+        document.getElementById('btn-toggle-synth').addEventListener('click', toggleSynthGroove);
+        document.getElementById('synth-preset-select').addEventListener('change', () => {
+          if (synthRunning) startSynthGroove();
+        });
+
+        document.getElementById('btn-header-account').addEventListener('click', () => {
+          switchStudioTab('account');
+        });
+
+        // Transport controls
+        document.getElementById('btn-play-toggle').addEventListener('click', toggleYouTubePlay);
+        document.getElementById('btn-next').addEventListener('click', () => goNextTrack(true));
+        document.getElementById('btn-prev').addEventListener('click', goPrevTrack);
+
+        document.getElementById('btn-shuffle').addEventListener('click', () => {
+          appState.shuffle = !appState.shuffle;
+          document.getElementById('btn-shuffle').classList.toggle('hw-key-active', appState.shuffle);
+          persistState();
+          showToast(appState.shuffle ? 'Shuffle aktif.' : 'Shuffle nonaktif.', 'amber');
+        });
+
+        document.getElementById('btn-repeat').addEventListener('click', () => {
+          const order = ['off', 'all', 'one'];
+          const next = order[(order.indexOf(appState.repeat) + 1) % order.length];
+          appState.repeat = next;
+          const label = document.getElementById('repeat-mode-text');
+          const btn = document.getElementById('btn-repeat');
+          label.textContent = next.toUpperCase();
+          btn.classList.toggle('hw-key-active', next !== 'off');
+          persistState();
+          showToast(`Repeat: ${next.toUpperCase()}`, 'amber');
+        });
+
+        // Seek & Volume
+        const seekBar = document.getElementById('seek-bar');
+        seekBar.addEventListener('input', () => {
+          isSeeking = true;
+          if (ytPlayerReady && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+            const dur = ytPlayer.getDuration() || 0;
+            document.getElementById('time-elapsed').textContent = formatClock((parseFloat(seekBar.value) / 100) * dur);
+          }
+        });
+        seekBar.addEventListener('change', () => {
+          if (ytPlayerReady && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+            const dur = ytPlayer.getDuration() || 0;
+            ytPlayer.seekTo((parseFloat(seekBar.value) / 100) * dur, true);
+          }
+          isSeeking = false;
+        });
+
+        const volBar = document.getElementById('volume-bar');
+        volBar.value = appState.volume;
+        document.getElementById('volume-readout').textContent = `${appState.volume}%`;
+        volBar.addEventListener('input', () => {
+          const v = parseInt(volBar.value, 10);
+          appState.volume = v;
+          document.getElementById('volume-readout').textContent = `${v}%`;
+          if (ytPlayerReady && ytPlayer) {
+            if (v > 0 && appState.muted) {
+              appState.muted = false;
+              ytPlayer.unMute();
+            }
+            ytPlayer.setVolume(v);
+          }
+          persistState();
+        });
+
+        document.getElementById('btn-mute-toggle').addEventListener('click', () => {
+          appState.muted = !appState.muted;
+          document.getElementById('mute-label').textContent = appState.muted ? 'MUTE' : 'VOL';
+          if (ytPlayerReady && ytPlayer) {
+            if (appState.muted) ytPlayer.mute();
+            else ytPlayer.unMute();
+          }
+          persistState();
+        });
+
+        // Fallback banner actions
+        document.getElementById('fallback-enable-synth').addEventListener('click', () => {
+          startSynthGroove();
+        });
+        document.getElementById('fallback-skip-next').addEventListener('click', () => {
+          goNextTrack(true);
+        });
+
+        // Studio tabs
+        document.querySelectorAll('.studio-tab').forEach(tabBtn => {
+          tabBtn.addEventListener('click', () => switchStudioTab(tabBtn.getAttribute('data-studio-tab')));
+        });
+
+        // Playlist filter & reset
+        document.getElementById('playlist-search').addEventListener('input', renderPlaylist);
+        document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+          openConfirm('Kembalikan daftar lagu ke preset bawaan VOLT // STUDIO DECK?', () => {
+            appState.tracks = DEFAULT_TRACKS.map(t => ({ ...t }));
+            appState.currentIndex = 0;
+            persistState();
+            syncTrackUI();
+            renderPlaylist();
+            showToast('Playlist dikembalikan ke preset bawaan.', 'amber');
+          });
+        });
+
+        // Add track form
+        document.getElementById('form-add-track').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rawLink = document.getElementById('new-yt-input').value;
+          const title = document.getElementById('new-yt-title').value.trim();
+          const artist = document.getElementById('new-yt-artist').value.trim();
+          const bpmVal = parseInt(document.getElementById('new-yt-bpm').value, 10);
+          const mood = document.getElementById('new-yt-mood').value.trim() || 'Custom';
+          const lyrics = document.getElementById('new-yt-lyrics').value;
+
+          const ytId = parseYouTubeId(rawLink);
+          if (!ytId) {
+            showToast('URL atau Video ID YouTube tidak valid.', 'red');
+            return;
+          }
+
+          appState.tracks.push({
+            id: `custom-${Date.now()}`,
+            youtubeId: ytId,
+            title,
+            artist,
+            bpm: Number.isNaN(bpmVal) ? 100 : bpmVal,
+            mood,
+            lyrics,
+            custom: true
+          });
+
+          persistState();
+          e.target.reset();
+          switchStudioTab('playlist');
+          selectAndPlayTrack(appState.tracks.length - 1, true, 'ADDED');
+          showToast(`"${title}" ditambahkan ke playlist.`, 'lime');
+        });
+
+        // Save lyrics / BPM / mood
+        document.getElementById('btn-save-lyrics').addEventListener('click', () => {
+          const track = appState.tracks[appState.currentIndex];
+          if (!track) return;
+          const bpmNum = parseInt(document.getElementById('editor-bpm').value, 10);
+          track.bpm = Number.isNaN(bpmNum) ? track.bpm : bpmNum;
+          track.mood = document.getElementById('editor-mood').value.trim() || track.mood;
+          track.lyrics = document.getElementById('editor-lyrics-area').value;
+          persistState();
+          syncTrackUI();
+          renderPlaylist();
+          showToast('Lirik, BPM & mood tersimpan.', 'lime');
+        });
+
+        // History clear
+        document.getElementById('btn-clear-history').addEventListener('click', () => {
+          appState.history = [];
+          persistState();
+          renderHistoryList();
+          showToast('Riwayat putar/tonton dibersihkan.', 'amber');
+        });
+
+        // Account connect / logout
+        document.getElementById('btn-connect-account').addEventListener('click', () => {
+          const nameVal = document.getElementById('account-name-input').value.trim();
+          const emailVal = document.getElementById('account-email-input').value.trim();
+          if (!nameVal) {
+            showToast('Masukkan nama akun terlebih dahulu.', 'red');
+            return;
+          }
+          appState.account = {
+            connected: true,
+            name: nameVal,
+            email: emailVal
+          };
+          persistState();
+          syncAccountUI();
+          showToast(`Akun "${nameVal}" terhubung pada sesi lokal.`, 'lime');
+        });
+
+        document.getElementById('btn-logout-account').addEventListener('click', () => {
+          appState.account = { connected: false, name: 'Guest Session', email: '' };
+          persistState();
+          syncAccountUI();
+          showToast('Sesi akun direset ke Guest Session.', 'amber');
+        });
+
+        // Quick manual YouTube watch log
+        document.getElementById('btn-quick-log-yt').addEventListener('click', () => {
+          const raw = document.getElementById('quick-log-yt-input').value;
+          const id = parseYouTubeId(raw);
+          if (!id) {
+            showToast('Masukkan link atau ID YouTube yang valid.', 'red');
+            return;
+          }
+          recordHistoryEntry({
+            youtubeId: id,
+            title: `YT Watch // ${id}`,
+            artist: 'Manual Log Entry'
+          }, 'WATCHED_YT');
+          document.getElementById('quick-log-yt-input').value = '';
+          showToast(`Video ${id} dicatat ke Riwayat.`, 'lime');
+        });
+
+        // JSON Export / Copy / Import
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const payload = JSON.stringify({
+            app: 'VOLT // STUDIO DECK',
+            creator: 'Muhammad Nazrul Azhar',
+            account: appState.account,
+            tracks: appState.tracks
+          }, null, 2);
+          document.getElementById('json-transfer-box').value = payload;
+          showToast('JSON playlist berhasil diekspor ke kotak teks.', 'lime');
+        });
+
+        document.getElementById('btn-copy-json').addEventListener('click', () => {
+          const box = document.getElementById('json-transfer-box');
+          if (!box.value.trim()) {
+            box.value = JSON.stringify(appState.tracks, null, 2);
+          }
+          box.select();
+          try {
+            document.execCommand('copy');
+            showToast('JSON disalin ke clipboard.', 'lime');
+          } catch (err) {
+            showToast('Silakan salin manual dari kotak JSON.', 'amber');
+          }
+        });
+
+        document.getElementById('btn-import-json').addEventListener('click', () => {
+          const rawText = document.getElementById('json-transfer-box').value.trim();
+          if (!rawText) {
+            showToast('Tempel JSON playlist terlebih dahulu.', 'red');
+            return;
+          }
+          try {
+            const parsed = JSON.parse(rawText);
+            const rawTracks = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tracks) ? parsed.tracks : null);
+            if (!rawTracks || rawTracks.length === 0) {
+              showToast('Format JSON tidak memuat daftar track yang valid.', 'red');
+              return;
+            }
+            const sanitized = rawTracks
+              .map((item, i) => {
+                const vid = parseYouTubeId(item.youtubeId || item.url || item.id || '');
+                if (!vid) return null;
+                return {
+                  id: item.id || `imp-${Date.now()}-${i}`,
+                  youtubeId: vid,
+                  title: String(item.title || `Track ${i + 1}`),
+                  artist: String(item.artist || 'Imported'),
+                  bpm: Number(item.bpm) || 100,
+                  mood: String(item.mood || 'Imported'),
+                  lyrics: String(item.lyrics || ''),
+                  custom: true
+                };
+              })
+              .filter(Boolean);
+
+            if (sanitized.length === 0) {
+              showToast('Tidak ada ID YouTube valid dalam JSON.', 'red');
+              return;
+            }
+
+            appState.tracks = sanitized;
+            appState.currentIndex = 0;
+            persistState();
+            syncTrackUI();
+            renderPlaylist();
+            switchStudioTab('playlist');
+            showToast(`${sanitized.length} track berhasil diimpor.`, 'lime');
+          } catch (err) {
+            showToast('JSON tidak valid (syntax error).', 'red');
+          }
+        });
+
+        // Confirm dialog buttons
+        document.getElementById('confirm-no').addEventListener('click', closeConfirm);
+        document.getElementById('confirm-yes').addEventListener('click', () => {
+          const fn = confirmCallback;
+          closeConfirm();
+          if (typeof fn === 'function') fn();
+        });
+      }
+
+      function switchStudioTab(tabName) {
+        document.querySelectorAll('.studio-tab').forEach(btn => {
+          const isTarget = btn.getAttribute('data-studio-tab') === tabName;
+          btn.className = isTarget
+            ? 'studio-tab py-2 px-1 rounded-sm font-mono text-[10px] sm:text-[11px] font-bold uppercase bg-amberVolt text-obsidian cursor-pointer'
+            : 'studio-tab py-2 px-1 rounded-sm font-mono text-[10px] sm:text-[11px] font-bold uppercase text-zinc-400 hover:text-ivory cursor-pointer';
+        });
+
+        document.querySelectorAll('.studio-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         11. BOOTSTRAP
+         ------------------------------------------------------------------- */
+      window.addEventListener('DOMContentLoaded', () => {
+        hydrateState();
+        buildVuMeter();
+        startVuLoop();
+        bindEvents();
+
+        if (appState.shuffle) {
+          document.getElementById('btn-shuffle').classList.add('hw-key-active');
+        }
+        if (appState.repeat !== 'off') {
+          document.getElementById('repeat-mode-text').textContent = appState.repeat.toUpperCase();
+          document.getElementById('btn-repeat').classList.add('hw-key-active');
+        }
+        if (appState.muted) {
+          document.getElementById('mute-label').textContent = 'MUTE';
+        }
+
+        syncAccountUI();
+        syncTrackUI();
+        renderPlaylist();
+        renderHistoryList();
+        updateDeckVisuals();
+        loadYouTubeScriptOnce();
+      });
+    })();
+  </script>
+</body>
+</html>
