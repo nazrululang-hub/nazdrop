@@ -1,0 +1,3222 @@
+<!DOCTYPE html>
+<html lang="id" class="dark" data-accent="gold">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CERDAS CERMAT - ARENA KUIS</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PeerJS WebRTC untuk Mabar Multi-HP Cepat -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- Google Fonts: Fredoka, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            show: ['Fredoka', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent-primary: #fbbf24;
+      --accent-secondary: #d97706;
+      --accent-glow: rgba(251, 191, 36, 0.45);
+      --accent-soft: rgba(251, 191, 36, 0.16);
+    }
+
+    /* 4 Pilihan Warna Aksen Studio */
+    html[data-accent="gold"] {
+      --accent-primary: #fbbf24;
+      --accent-secondary: #d97706;
+      --accent-glow: rgba(251, 191, 36, 0.48);
+      --accent-soft: rgba(251, 191, 36, 0.18);
+    }
+    html[data-accent="cyan"] {
+      --accent-primary: #38bdf8;
+      --accent-secondary: #0284c7;
+      --accent-glow: rgba(56, 189, 248, 0.48);
+      --accent-soft: rgba(56, 189, 248, 0.18);
+    }
+    html[data-accent="crimson"] {
+      --accent-primary: #fb7185;
+      --accent-secondary: #e11d48;
+      --accent-glow: rgba(251, 113, 133, 0.48);
+      --accent-soft: rgba(251, 113, 133, 0.18);
+    }
+    html[data-accent="emerald"] {
+      --accent-primary: #34d399;
+      --accent-secondary: #059669;
+      --accent-glow: rgba(52, 211, 153, 0.48);
+      --accent-soft: rgba(52, 211, 153, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    /* Panggung TV Studio Background + Lantai Grid Bercahaya */
+    .studio-bg {
+      background-color: #04091a;
+      background-image:
+        radial-gradient(circle at 50% -8%, var(--accent-glow), transparent 52%),
+        radial-gradient(circle at 12% 24%, rgba(37, 99, 235, 0.28), transparent 45%),
+        radial-gradient(circle at 88% 24%, rgba(245, 158, 11, 0.22), transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(180deg, #071336 0%, #030714 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px, 100% 100%;
+      color: #f8fafc;
+    }
+
+    html:not(.dark) .studio-bg {
+      background-color: #eff6ff;
+      background-image:
+        radial-gradient(circle at 50% -8%, var(--accent-glow), transparent 52%),
+        radial-gradient(circle at 12% 24%, rgba(59, 130, 246, 0.16), transparent 45%),
+        radial-gradient(circle at 88% 24%, rgba(245, 158, 11, 0.16), transparent 45%),
+        linear-gradient(rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+        linear-gradient(180deg, #dbeafe 0%, #f8fafc 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px, 100% 100%;
+      color: #0f172a;
+    }
+
+    /* Sorot Lampu Panggung TV (Stage Spotlights) */
+    .stage-spotlights::before,
+    .stage-spotlights::after {
+      content: '';
+      position: fixed;
+      top: -15%;
+      width: 44vw;
+      height: 88vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      filter: blur(34px);
+    }
+    .stage-spotlights::before {
+      left: -8%;
+      background: linear-gradient(180deg, #38bdf8, transparent 78%);
+      transform: rotate(-18deg);
+    }
+    .stage-spotlights::after {
+      right: -8%;
+      background: linear-gradient(180deg, var(--accent-primary), transparent 78%);
+      transform: rotate(18deg);
+    }
+
+    /* Panel Panggung TV & Meja Podium */
+    .stage-panel {
+      background: rgba(10, 22, 56, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 14px 34px rgba(2, 6, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(12px);
+    }
+
+    html:not(.dark) .stage-panel {
+      background: rgba(255, 255, 255, 0.93);
+      border: 1.5px solid rgba(37, 99, 235, 0.24);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* Kotak Bingkai Logo Squircle Bercahaya di Header Atas */
+    .logo-squircle-frame {
+      border-radius: 1.35rem;
+      border: 2.5px solid var(--accent-primary);
+      box-shadow:
+        0 0 26px var(--accent-glow),
+        0 0 10px rgba(56, 189, 248, 0.45),
+        0 8px 18px rgba(0, 0, 0, 0.55);
+      background: radial-gradient(circle at 50% 30%, #1d4ed8, #060e26);
+    }
+
+    /* Standar Tombol Taktil TV Show (.btn-tv) min-height 46px */
+    .btn-tv {
+      min-height: 46px;
+      touch-action: manipulation;
+      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: transform 0.09s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-tv:active:not(:disabled) {
+      transform: translateY(3px) scale(0.985);
+    }
+    .btn-tv:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.45);
+      transform: none !important;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #1c1002;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #92400e, 0 6px 18px rgba(245, 158, 11, 0.42);
+    }
+    .btn-gold:active:not(:disabled) { box-shadow: 0 1px 0 #92400e; }
+
+    .btn-accent {
+      background: linear-gradient(180deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      color: #041026;
+      font-weight: 800;
+      box-shadow: 0 4px 0 rgba(2, 6, 23, 0.7), 0 6px 18px var(--accent-glow);
+    }
+    .btn-accent:active:not(:disabled) { box-shadow: 0 1px 0 rgba(2, 6, 23, 0.7); }
+
+    .btn-royal {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 4px 0 #1e3a8a, 0 6px 16px rgba(37, 99, 235, 0.38);
+    }
+    .btn-royal:active:not(:disabled) { box-shadow: 0 1px 0 #1e3a8a; }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #022c22;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #064e3b, 0 6px 16px rgba(16, 185, 129, 0.4);
+    }
+    .btn-emerald:active:not(:disabled) { box-shadow: 0 1px 0 #064e3b; }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 4px 0 #7f1d1d;
+    }
+    .btn-danger:active:not(:disabled) { box-shadow: 0 1px 0 #7f1d1d; }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.28);
+    }
+    .btn-ghost:active:not(:disabled) { box-shadow: 0 1px 0 rgba(15, 23, 42, 0.28); }
+
+    /* Layar Monitor Soal TV Siaran Langsung */
+    .tv-broadcast-screen {
+      background: linear-gradient(165deg, #0b1e54 0%, #040b24 100%);
+      border: 2.5px solid var(--accent-primary);
+      box-shadow:
+        0 0 28px var(--accent-soft),
+        inset 0 0 34px rgba(2, 6, 23, 0.85);
+      color: #ffffff;
+    }
+
+    /* Tombol Bel Utama 3D (Buzzer) */
+    .buzzer-pedestal {
+      width: 11.75rem;
+      height: 11.75rem;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 50% 35%, #1e293b, #020617);
+      border: 4px solid #38bdf8;
+      box-shadow:
+        0 0 34px rgba(56, 189, 248, 0.5),
+        inset 0 4px 12px rgba(255, 255, 255, 0.18),
+        0 14px 28px rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .buzzer-button-3d {
+      width: 9rem;
+      height: 9rem;
+      border-radius: 9999px;
+      touch-action: manipulation;
+      cursor: pointer;
+      border: none;
+      background: radial-gradient(circle at 35% 28%, #fca5a5 0%, #ef4444 36%, #b91c1c 82%, #7f1d1d 100%);
+      box-shadow:
+        0 10px 0 #650d0d,
+        0 16px 26px rgba(239, 68, 68, 0.58),
+        inset 0 6px 14px rgba(255, 255, 255, 0.48);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+    .buzzer-button-3d:active:not(:disabled) {
+      transform: translateY(8px) scale(0.97);
+      box-shadow:
+        0 2px 0 #650d0d,
+        0 6px 12px rgba(239, 68, 68, 0.45),
+        inset 0 4px 10px rgba(255, 255, 255, 0.35);
+    }
+    .buzzer-button-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.65);
+    }
+
+    @keyframes stagePulse {
+      0% { transform: scale(0.96); opacity: 0.8; }
+      75% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .buzzer-halo {
+      position: absolute;
+      inset: -8px;
+      border-radius: 9999px;
+      border: 3px solid var(--accent-primary);
+      animation: stagePulse 1.6s infinite ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.93); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shakeErr {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .animate-shake {
+      animation: shakeErr 0.36s ease-in-out;
+    }
+
+    @media (max-height: 480px) and (orientation: landscape) {
+      .buzzer-pedestal { width: 8.2rem; height: 8.2rem; }
+      .buzzer-button-3d { width: 6.2rem; height: 6.2rem; }
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
+  </style>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%9A%80</text></svg>" />
+  <meta property="og:title" content="CERDAS CERMAT - ARENA KUIS" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <style>html,body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent;}</style>
+</head>
+
+<body class="studio-bg stage-spotlights flex flex-col justify-between">
+  <!-- TOAST & REACTION BANNER -->
+  <div id="toastContainer" class="fixed top-3 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ==================== STUDIO HEADER WITH GLOWING LOGO SQUIRCLE ==================== -->
+  <header class="relative z-20 w-full max-w-3xl mx-auto px-3 pt-2.5 pb-1 flex items-center justify-between gap-2">
+    <button type="button" id="btnHeaderBrand" class="btn-tv min-h-[52px] px-2.5 py-1.5 rounded-2xl bg-blue-950/75 border border-sky-400/35 text-left flex items-center gap-2.5 max-w-[66%]">
+      <!-- Kotak Bingkai Squircle Bercahaya untuk Logo 1000085064.png -->
+      <div class="w-11 h-11 rounded-xl logo-squircle-frame overflow-hidden flex items-center justify-center shrink-0">
+        <img
+          src="1000085064.png"
+          alt="Logo Cerdas Cermat"
+          class="w-full h-full object-cover"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <svg viewBox="0 0 100 100" class="hidden w-9 h-9">
+          <path d="M30 16 H70 V38 C70 50 61 58 50 58 C39 58 30 50 30 38 Z" fill="#fbbf24"/>
+          <rect x="45" y="58" width="10" height="10" fill="#f59e0b"/>
+          <rect x="36" y="67" width="28" height="6" rx="2" fill="#d97706"/>
+          <ellipse cx="50" cy="86" rx="22" ry="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <ellipse cx="50" cy="82" rx="14" ry="5" fill="#ef4444"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="font-show font-bold text-xs sm:text-sm tracking-wide text-amber-300 truncate">CERDAS CERMAT</div>
+        <div class="text-[10px] font-display font-extrabold tracking-widest text-sky-300 uppercase truncate">ARENA KUIS TV</div>
+      </div>
+    </button>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="btnOpenHistory" title="Riwayat & Statistik" class="btn-tv btn-ghost px-2.5 rounded-xl text-xs font-bold">
+        <span>📜</span>
+        <span class="hidden sm:inline">Riwayat</span>
+      </button>
+      <button type="button" id="btnOpenCustomQ" title="Bank Soal Kustom" class="btn-tv btn-ghost px-2.5 rounded-xl text-xs font-bold">
+        <span>📝</span>
+        <span class="hidden sm:inline">Soal</span>
+      </button>
+      <button type="button" id="btnOpenSettings" title="Pengaturan Studio" class="btn-tv btn-ghost px-2.5 rounded-xl text-xs font-bold">
+        <span>⚙️</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN STAGE CONTAINER ==================== -->
+  <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-3 py-2 flex flex-col justify-center">
+
+    <!-- ==================== VIEW 1: LOBI UTAMA PANGGUNG ==================== -->
+    <section id="view-lobby" class="space-y-3 animate-pop">
+      <div class="stage-panel rounded-3xl p-4 sm:p-5 text-center relative overflow-hidden">
+        <!-- Kotak Bingkai Squircle Besar di Panggung Utama -->
+        <div class="mx-auto w-28 h-28 sm:w-32 sm:h-32 logo-squircle-frame overflow-hidden flex items-center justify-center mb-2.5 relative">
+          <img
+            src="1000085064.png"
+            alt="Logo Cerdas Cermat Arena Kuis"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; document.getElementById('heroSvgFallback').classList.remove('hidden');"
+          />
+          <!-- SVG Kustom Presisi: Piala Emas Bintang, Topi Toga, Bohlam Ide, Teks & Tombol Bel Merah -->
+          <div id="heroSvgFallback" class="hidden w-full h-full flex items-center justify-center p-1.5 bg-gradient-to-b from-blue-800 via-blue-950 to-slate-950">
+            <svg viewBox="0 0 140 140" class="w-full h-full">
+              <defs>
+                <linearGradient id="cupGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <radialGradient id="buzzerRed" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fca5a5"/>
+                  <stop offset="50%" stop-color="#ef4444"/>
+                  <stop offset="100%" stop-color="#7f1d1d"/>
+                </radialGradient>
+              </defs>
+              <!-- Piala Emas -->
+              <path d="M44 16 H96 V44 C96 58 84 68 70 68 C56 68 44 58 44 44 Z" fill="url(#cupGold)" stroke="#fef9c3" stroke-width="2"/>
+              <path d="M44 22 H31 C31 36 37 43 44 43" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+              <path d="M96 22 H109 C109 36 103 43 96 43" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="70,26 73,35 82,35 75,40 78,49 70,43 62,49 65,40 58,35 67,35" fill="#fffbeb"/>
+              <rect x="64" y="68" width="12" height="10" fill="url(#cupGold)"/>
+              <!-- Topi Toga Kiri -->
+              <polygon points="28,56 44,49 60,56 44,63" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+              <line x1="56" y1="57" x2="56" y2="67" stroke="#fbbf24" stroke-width="2"/>
+              <!-- Bohlam Ide Kanan -->
+              <circle cx="106" cy="56" r="9" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>
+              <rect x="102" y="64" width="8" height="4" rx="1" fill="#94a3b8"/>
+              <!-- Banner Teks -->
+              <rect x="16" y="75" width="108" height="24" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="70" y="86" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="9">CERDAS CERMAT</text>
+              <text x="70" y="95" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-weight="800" font-size="7.5">ARENA KUIS</text>
+              <!-- Tombol Bel Merah di Dudukan Neon -->
+              <ellipse cx="70" cy="122" rx="30" ry="9" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+              <ellipse cx="70" cy="115" rx="19" ry="7.5" fill="url(#buzzerRed)"/>
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="font-show font-bold text-2xl sm:text-3xl tracking-wide text-amber-400 drop-shadow">
+          CERDAS CERMAT
+        </h1>
+        <p class="text-[11px] sm:text-xs font-display font-extrabold tracking-widest uppercase text-sky-500 dark:text-sky-300 mt-0.5">
+          ARENA KUIS TV • REBUTAN BEL & KETIK CEPAT
+        </p>
+
+        <!-- Ringkasan Statistik Pemain -->
+        <div class="mt-2.5 inline-flex flex-wrap items-center justify-center gap-2.5 px-3.5 py-1.5 rounded-full bg-blue-950/65 border border-sky-400/25 text-[11px] font-display font-bold text-sky-200">
+          <span>🎮 Main: <b id="statTotalPlayed" class="text-amber-300">0</b></span>
+          <span>•</span>
+          <span>👑 Juara: <b id="statTotalWins" class="text-emerald-300">0</b></span>
+          <span>•</span>
+          <span>🎯 Akurasi: <b id="statAccuracy" class="text-sky-300">0%</b></span>
+          <span>•</span>
+          <span>⭐ Rekor: <b id="statHighScore" class="text-amber-300">0</b></span>
+        </div>
+
+        <!-- Input Nama Kontestan -->
+        <div class="mt-3.5 max-w-md mx-auto text-left">
+          <label for="playerNameInput" class="block text-[11px] font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-1">
+            Nama Kontestan / Panggilan Kamu:
+          </label>
+          <div class="flex gap-2">
+            <input
+              id="playerNameInput"
+              type="text"
+              maxlength="16"
+              placeholder="Contoh: Bintang_Kuis"
+              class="flex-1 min-w-0 min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#04091a] border-2 border-blue-500/40 font-display font-bold text-sm focus:outline-none focus:border-amber-400"
+            />
+            <button type="button" id="btnRandomName" title="Acak Nama Panggung" class="btn-tv btn-ghost px-3.5 rounded-xl font-bold text-base">
+              🎲
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Pilihan Mode Bermain (Solo, Mabar Bebas, Mabar Tim, & 1 HP Offline Pass & Play) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="btnModeSolo" class="btn-tv btn-gold w-full p-3.5 rounded-2xl flex-col items-start text-left">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-2xl">🎯</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/20 font-extrabold uppercase">1 Pemain</span>
+          </div>
+          <div class="font-show font-bold text-sm sm:text-base mt-1">MODE SOLO</div>
+          <div class="text-[11px] font-semibold opacity-85 leading-tight">Latihan refleks bel & kejar akurasi skor.</div>
+        </button>
+
+        <button type="button" id="btnModeFFA" class="btn-tv btn-accent w-full p-3.5 rounded-2xl flex-col items-start text-left">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-2xl">⚡</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/20 font-extrabold uppercase">2–8 HP</span>
+          </div>
+          <div class="font-show font-bold text-sm sm:text-base mt-1">MABAR BEBAS</div>
+          <div class="text-[11px] font-semibold opacity-85 leading-tight">Adu cepat bel individu antar HP (FFA).</div>
+        </button>
+
+        <button type="button" id="btnModeTeam" class="btn-tv btn-royal w-full p-3.5 rounded-2xl flex-col items-start text-left">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-2xl">🛡️</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/25 font-extrabold uppercase">2–4 Regu</span>
+          </div>
+          <div class="font-show font-bold text-sm sm:text-base mt-1">MABAR TIM</div>
+          <div class="text-[11px] font-semibold opacity-90 leading-tight">Cerdas Cermat beregu di HP masing-masing.</div>
+        </button>
+
+        <button type="button" id="btnModeLocal1HP" class="btn-tv btn-emerald w-full p-3.5 rounded-2xl flex-col items-start text-left">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-2xl">📱</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/20 font-extrabold uppercase">Offline 1 HP</span>
+          </div>
+          <div class="font-show font-bold text-sm sm:text-base mt-1">1 HP BARENGAN</div>
+          <div class="text-[11px] font-semibold opacity-85 leading-tight">2–4 tombol bel di 1 layar tanpa internet!</div>
+        </button>
+      </div>
+
+      <!-- Gabung Ruang Mabar Cepat -->
+      <div class="stage-panel rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300">
+            🔗 Gabung Ruang Mabar (Masukkan Kode 5 Huruf):
+          </span>
+          <span class="text-[10px] font-bold text-emerald-400">● WebRTC Multi-STUN</span>
+        </div>
+        <div class="flex gap-2">
+          <input
+            id="joinCodeInput"
+            type="text"
+            maxlength="5"
+            placeholder="KODE"
+            class="flex-1 min-w-0 min-h-[46px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#04091a] border-2 border-blue-500/40 font-mono font-extrabold text-base tracking-[0.25em] uppercase text-center focus:outline-none focus:border-amber-400"
+          />
+          <button type="button" id="btnJoinRoom" class="btn-tv btn-emerald px-5 rounded-xl font-show font-bold text-sm shrink-0">
+            GABUNG ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: KONFIGURASI PERTANDINGAN ==================== -->
+    <section id="view-setup" class="hidden space-y-3 animate-pop">
+      <div class="stage-panel rounded-3xl p-4 sm:p-5 space-y-3.5 max-h-[82dvh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-blue-500/20 pb-2.5">
+          <div>
+            <span id="setupModeBadge" class="text-[10px] font-display font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-400">
+              PENGATURAN PANGGUNG
+            </span>
+            <h2 id="setupTitle" class="font-show font-bold text-xl mt-0.5">Aturan Pertandingan</h2>
+          </div>
+          <button type="button" id="btnBackFromSetup" class="btn-tv btn-ghost px-3 rounded-xl text-xs font-bold">
+            ← Kembali
+          </button>
+        </div>
+
+        <!-- Pengaturan Jumlah Regu / Pemain Lokal -->
+        <div id="setupTeamCountBox" class="hidden">
+          <label id="setupTeamCountLabel" class="block text-xs font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-1.5">
+            Jumlah Regu / Tim:
+          </label>
+          <div class="grid grid-cols-3 gap-2" id="optTeamCount">
+            <button type="button" data-opt="teamCount" data-val="2" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">2 Regu</button>
+            <button type="button" data-opt="teamCount" data-val="3" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">3 Regu</button>
+            <button type="button" data-opt="teamCount" data-val="4" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">4 Regu</button>
+          </div>
+        </div>
+
+        <!-- Pengaturan Ronde, Soal per Ronde, Waktu Ketik -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-1.5">
+              1. Jumlah Ronde
+            </label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-opt="rounds" data-val="3" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">3</button>
+              <button type="button" data-opt="rounds" data-val="4" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">4</button>
+              <button type="button" data-opt="rounds" data-val="5" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">5</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-1.5">
+              2. Soal / Ronde
+            </label>
+            <div class="grid grid-cols-4 gap-1">
+              <button type="button" data-opt="questionsPerRound" data-val="4" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">4</button>
+              <button type="button" data-opt="questionsPerRound" data-val="5" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">5</button>
+              <button type="button" data-opt="questionsPerRound" data-val="6" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">6</button>
+              <button type="button" data-opt="questionsPerRound" data-val="8" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">8</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-1.5">
+              3. Waktu Ketik
+            </label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-opt="typeTime" data-val="10" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">10d</button>
+              <button type="button" data-opt="typeTime" data-val="12" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">12d</button>
+              <button type="button" data-opt="typeTime" data-val="15" class="btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold">15d</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Batas Salah & Paket Kartu Bantuan -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-1.5">
+              4. Batas Salah / Ronde
+            </label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-opt="strikeLimit" data-val="0" class="btn-tv opt-btn rounded-xl border-2 text-[11px] font-display font-bold">Bebas</button>
+              <button type="button" data-opt="strikeLimit" data-val="2" class="btn-tv opt-btn rounded-xl border-2 text-[11px] font-display font-bold">2x</button>
+              <button type="button" data-opt="strikeLimit" data-val="3" class="btn-tv opt-btn rounded-xl border-2 text-[11px] font-display font-bold">3x</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-1.5">
+              5. Kartu Bantuan (Power-Up)
+            </label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-opt="powerUpsEnabled" data-val="1" class="btn-tv opt-btn rounded-xl border-2 text-[11px] font-display font-bold">Aktif (3 Kartu)</button>
+              <button type="button" data-opt="powerUpsEnabled" data-val="0" class="btn-tv opt-btn rounded-xl border-2 text-[11px] font-display font-bold">Murni Tanpa Kartu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pemilihan 10 Kategori Soal -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300">
+              6. Pilih Kategori Soal (<span id="selectedCatCount">10</span>/10 aktif)
+            </label>
+            <div class="flex gap-1.5">
+              <button type="button" id="btnCatSelectAll" class="min-h-[34px] px-2.5 rounded-lg bg-sky-500/20 text-sky-400 text-[11px] font-bold touch-manipulation">
+                Semua
+              </button>
+              <button type="button" id="btnCatClearAll" class="min-h-[34px] px-2.5 rounded-lg bg-rose-500/20 text-rose-400 text-[11px] font-bold touch-manipulation">
+                Reset
+              </button>
+            </div>
+          </div>
+          <div id="categoryGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <button type="button" id="btnConfirmSetup" class="btn-tv btn-gold w-full py-3.5 rounded-2xl font-show font-bold text-base sm:text-lg tracking-wider">
+        BUKA PANGGUNG KUIS ➔
+      </button>
+    </section>
+
+    <!-- ==================== VIEW 3: RUANG TUNGGU MABAR (FAST WEBRTC) ==================== -->
+    <section id="view-waiting" class="hidden space-y-3 animate-pop">
+      <div class="stage-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/20 pb-2.5">
+          <div>
+            <span id="waitingModeLabel" class="text-[10px] font-display font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-400">
+              RUANG MABAR
+            </span>
+            <h2 class="font-show font-bold text-xl mt-0.5">Panggung Kontestan</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnReconnectRoom" title="Segarkan / Buat Ulang Ruang" class="btn-tv btn-ghost px-3 rounded-xl text-xs font-bold text-sky-400">
+              🔄 Reconnect
+            </button>
+            <button type="button" id="btnLeaveWaiting" class="btn-tv btn-danger px-3 rounded-xl text-xs font-bold">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Kode Ruang & Salin Link Undangan -->
+        <div class="p-3.5 rounded-2xl bg-gradient-to-r from-blue-950 via-indigo-950 to-blue-950 border-2 border-amber-400/70 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-display font-bold uppercase tracking-widest text-sky-300">
+                KODE RUANG MABAR (MAKS 8 ORANG):
+              </div>
+              <div id="displayRoomCode" class="font-mono font-extrabold text-2xl sm:text-3xl tracking-[0.25em] text-amber-400">
+                -----
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" id="btnCopyRoomCode" class="btn-tv btn-gold px-3.5 rounded-xl font-display font-bold text-xs">
+                📋 Kode
+              </button>
+              <button type="button" id="btnCopyInviteLink" class="btn-tv btn-accent px-3.5 rounded-xl font-display font-bold text-xs">
+                🔗 Link Undangan
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] pt-1 border-t border-sky-400/20">
+            <span id="connectionStatusBadge" class="font-bold text-emerald-400">● Siap Menghubungkan</span>
+            <span id="pingLatencyBadge" class="font-mono text-sky-300">Ping: -- ms</span>
+          </div>
+        </div>
+
+        <!-- Kontrol Tim (Khusus Mode Tim) -->
+        <div id="waitingTeamControls" class="hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-display font-bold text-sky-500 dark:text-sky-300">
+              🛡️ Pilih Regu (<span id="waitingTeamCountText">2</span> Regu):
+            </span>
+            <button type="button" id="btnShuffleTeams" class="btn-tv btn-accent px-3 rounded-xl text-xs font-bold">
+              🔀 Acak Tim Otomatis
+            </button>
+          </div>
+          <div id="teamChoiceButtons" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Daftar Kontestan Terhubung -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-display font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300">
+              Kontestan di Panggung (<span id="waitingPlayerCount">1</span>/8):
+            </span>
+          </div>
+          <div id="waitingPlayersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Tombol Mulai Host / Info Client -->
+        <div id="hostStartContainer" class="pt-1">
+          <button type="button" id="btnHostStartMatch" class="btn-tv btn-emerald w-full py-3.5 rounded-2xl font-show font-bold text-base sm:text-lg tracking-wider">
+            🎬 MULAI PERTANDINGAN!
+          </button>
+        </div>
+        <div id="clientWaitNotice" class="hidden p-3 rounded-xl bg-amber-400/15 border border-amber-400/40 text-center text-xs font-bold text-amber-300">
+          ⏳ Terhubung! Menunggu Host menekan tombol Mulai Pertandingan...
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ARENA KUIS PANGGUNG TV ==================== -->
+    <section id="view-arena" class="hidden space-y-2.5 animate-pop">
+      <!-- Top HUD Siaran Langsung -->
+      <div class="stage-panel rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span id="hudRoundBadge" class="text-[10px] font-display font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
+              RONDE 1 / 3
+            </span>
+          </div>
+          <div id="hudQuestionCounter" class="text-xs font-display font-bold mt-0.5 truncate">
+            Pertanyaan 1 dari 5
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="px-3 py-1 rounded-xl bg-blue-950 border border-sky-400/40 text-center">
+            <div class="text-[9px] font-display font-bold uppercase text-sky-300">WAKTU SOAL</div>
+            <div id="hudQuestionTimer" class="font-mono font-extrabold text-base sm:text-lg text-amber-400 leading-none">
+              20s
+            </div>
+          </div>
+          <button type="button" id="btnQuitArena" title="Keluar Pertandingan" class="btn-tv btn-ghost px-3 rounded-xl text-xs font-bold text-rose-400">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Meja Podium Kontestan dengan Lampu Indikator Status -->
+      <div id="arenaScoreboard" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+      <!-- Layar Monitor Soal Utama Bergaya TV -->
+      <div class="tv-broadcast-screen rounded-3xl p-4 sm:p-5 text-center space-y-2 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2 text-[11px] font-display font-bold">
+          <span id="questionCatBadge" class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 uppercase tracking-wider truncate">
+            PENGETAHUAN UMUM
+          </span>
+          <span id="questionPointsBadge" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono font-extrabold shrink-0">
+            +100 / -50 POIN
+          </span>
+        </div>
+
+        <div class="min-h-[82px] sm:min-h-[96px] flex items-center justify-center px-1">
+          <p id="questionPromptText" class="font-show font-bold text-lg sm:text-2xl leading-snug text-white drop-shadow">
+            Memuat pertanyaan panggung...
+          </p>
+        </div>
+
+        <div id="questionHintBar" class="text-[11px] font-display text-sky-300/85">
+          💡 Petunjuk: -
+        </div>
+      </div>
+
+      <!-- KARTU BANTUAN (POWER-UPS) & REAKSI CEPAT -->
+      <div id="powerUpsAndReactionsBar" class="flex flex-wrap items-center justify-between gap-1.5">
+        <!-- 3 Kartu Bantuan -->
+        <div id="powerUpButtonsBox" class="flex items-center gap-1.5">
+          <button type="button" id="btnPowerHint" title="Petunjuk Huruf Pertama & Terakhir" class="btn-tv px-2.5 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-300 text-[11px] font-display font-bold">
+            <span>🔍</span>
+            <span id="lblPowerHint">Huruf (1)</span>
+          </button>
+          <button type="button" id="btnPowerShield" title="Tameng Anti-Minus 1x" class="btn-tv px-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-display font-bold">
+            <span>🛡️</span>
+            <span id="lblPowerShield">Tameng (1)</span>
+          </button>
+          <button type="button" id="btnPowerSkip" title="Lempar / Ganti Soal" class="btn-tv px-2.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-display font-bold">
+            <span>🃏</span>
+            <span id="lblPowerSkip">Lempar (1)</span>
+          </button>
+        </div>
+
+        <!-- 4 Tombol Reaksi Cepat Live -->
+        <div id="liveReactionsBox" class="flex items-center gap-1">
+          <button type="button" data-react="🔥 Mantap!" class="btn-tv min-h-[46px] px-2 rounded-xl bg-blue-950/80 border border-sky-400/30 text-xs" title="Mantap!">🔥</button>
+          <button type="button" data-react="😱 Waduh!" class="btn-tv min-h-[46px] px-2 rounded-xl bg-blue-950/80 border border-sky-400/30 text-xs" title="Waduh!">😱</button>
+          <button type="button" data-react="⚡ Gaspol!" class="btn-tv min-h-[46px] px-2 rounded-xl bg-blue-950/80 border border-sky-400/30 text-xs" title="Gaspol!">⚡</button>
+          <button type="button" data-react="💦 Panik!" class="btn-tv min-h-[46px] px-2 rounded-xl bg-blue-950/80 border border-sky-400/30 text-xs" title="Panik!">💦</button>
+        </div>
+      </div>
+
+      <!-- KONTROL INTERAKSI BAWAH -->
+      <div class="pt-0.5">
+        <!-- STATE A1: TOMBOL BUZZER 3D TUNGGAL (SOLO / MULTI-HP) -->
+        <div id="state-buzzer" class="flex flex-col items-center justify-center py-1.5 space-y-2">
+          <div class="buzzer-pedestal">
+            <div class="buzzer-halo"></div>
+            <button type="button" id="mainBuzzerBtn" class="buzzer-button-3d">
+              <span class="text-2xl sm:text-3xl">🔔</span>
+              <span class="font-show font-bold text-sm sm:text-base tracking-wider mt-0.5">TEKAN BEL!</span>
+            </button>
+          </div>
+          <p id="buzzerStatusHint" class="text-xs font-display font-bold text-center text-amber-400 tracking-wide">
+            ⚡ REBUT BEL SECEPATNYA JIKA TAHU JAWABANNYA!
+          </p>
+        </div>
+
+        <!-- STATE A2: PANEL BEL 2–4 PEMAIN (MODE 1 HP BARENGAN OFFLINE) -->
+        <div id="state-local-buzzers" class="hidden grid grid-cols-2 gap-2.5 py-1"></div>
+
+        <!-- STATE B: KOTAK KETIK JAWABAN (GILIRAN MENJAWAB) -->
+        <div id="state-typing" class="hidden w-full rounded-3xl bg-gradient-to-b from-amber-500/25 to-amber-900/40 border-2 border-amber-400 p-4 space-y-3 shadow-2xl animate-pop mb-6">
+          <div class="flex items-center justify-between gap-2">
+            <span id="typingTurnLabel" class="text-xs font-display font-extrabold uppercase tracking-wider text-amber-500 dark:text-amber-300 flex items-center gap-1.5 truncate">
+              <span>🎙️</span> GILIRAN KAMU MENJAWAB!
+            </span>
+            <span id="typingCountdownBadge" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-mono font-extrabold text-sm shadow shrink-0">
+              12s
+            </span>
+          </div>
+
+          <form id="answerForm" class="space-y-2.5">
+            <input
+              id="answerInputField"
+              type="text"
+              enterkeyhint="send"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Ketik jawaban singkat lalu kirim..."
+              class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-white dark:bg-[#04091a] border-2 border-amber-400 font-show font-bold text-base sm:text-lg text-center text-slate-900 dark:text-white focus:outline-none shadow-inner"
+            />
+            <button type="submit" id="submitAnswerBtn" class="btn-tv btn-emerald w-full py-3.5 rounded-2xl font-show font-bold text-base tracking-wider">
+              KIRIM JAWABAN ➔
+            </button>
+          </form>
+        </div>
+
+        <!-- STATE C: MEJA TERKUNCI / PEMAIN LAIN SEDANG MENJAWAB -->
+        <div id="state-locked" class="hidden stage-panel rounded-3xl p-4 text-center space-y-1.5 border-2 border-rose-500/50 animate-pop">
+          <div id="lockedIcon" class="text-3xl">🔒</div>
+          <h3 id="lockedTitle" class="font-show font-bold text-base sm:text-lg text-rose-400">
+            Meja Kamu Terkunci
+          </h3>
+          <p id="lockedSubtitle" class="text-xs text-slate-400">
+            Menunggu kontestan lain menyelesaikan jawaban...
+          </p>
+        </div>
+
+        <!-- STATE D: PENGUMUMAN KUNCI JAWABAN -->
+        <div id="state-reveal" class="hidden stage-panel rounded-3xl p-4 text-center space-y-2 border-2 border-emerald-400/55 animate-pop">
+          <div id="revealStatusBadge" class="inline-block text-xs font-display font-extrabold uppercase px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300">
+            JAWABAN BENAR!
+          </div>
+          <p id="revealDetailText" class="text-xs sm:text-sm font-semibold"></p>
+          <div class="p-2.5 rounded-xl bg-blue-950/85 border border-amber-400/45">
+            <span class="text-[10px] font-display uppercase text-sky-300 block">Kunci Jawaban Resmi:</span>
+            <span id="revealCorrectAnswer" class="font-show font-bold text-lg sm:text-xl text-amber-400 uppercase">
+              -
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: REKAP ANTAR RONDE ==================== -->
+    <section id="view-round-summary" class="hidden space-y-3 animate-pop">
+      <div class="stage-panel rounded-3xl p-5 text-center space-y-4">
+        <div>
+          <span class="text-xs font-display font-extrabold uppercase px-3 py-1 rounded-full bg-amber-400/20 text-amber-400">
+            KLASEMEN SEMENTARA
+          </span>
+          <h2 id="roundSummaryTitle" class="font-show font-bold text-2xl mt-1">
+            Akhir Ronde 1
+          </h2>
+        </div>
+
+        <div id="roundSummaryStandings" class="space-y-2 text-left"></div>
+
+        <div id="hostNextRoundBox">
+          <button type="button" id="btnProceedNextRound" class="btn-tv btn-gold w-full py-3.5 rounded-2xl font-show font-bold text-base tracking-wider">
+            LANJUT RONDE BERIKUTNYA ➔
+          </button>
+        </div>
+        <div id="clientNextRoundNotice" class="hidden text-xs font-bold text-amber-300">
+          ⏳ Menunggu Host melanjutkan ke ronde berikutnya...
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: PODIUM JUARA AKHIR ==================== -->
+    <section id="view-podium" class="hidden space-y-3 animate-pop">
+      <div class="stage-panel rounded-3xl p-5 text-center space-y-4 border-2 border-amber-400/70">
+        <div>
+          <div class="text-4xl mb-1">🏆</div>
+          <span class="text-xs font-display font-extrabold uppercase px-3 py-1 rounded-full bg-amber-400 text-slate-950">
+            HASIL AKHIR ARENA KUIS
+          </span>
+          <h2 id="podiumWinnerHeadline" class="font-show font-bold text-2xl sm:text-3xl text-amber-400 mt-1.5">
+            JUARA UTAMA!
+          </h2>
+        </div>
+
+        <div id="podiumStandingsList" class="space-y-2 text-left"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+          <button type="button" id="btnPlayAgain" class="btn-tv btn-emerald w-full py-3.5 rounded-2xl font-show font-bold text-sm sm:text-base">
+            🔄 MAIN LAGI
+          </button>
+          <button type="button" id="btnBackToLobbyEnd" class="btn-tv btn-royal w-full py-3.5 rounded-2xl font-show font-bold text-sm sm:text-base">
+            🏠 KE LOBI UTAMA
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL 1: PENGATURAN STUDIO ==================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="stage-panel w-full max-w-md rounded-3xl p-5 space-y-4 animate-pop">
+      <div class="flex items-center justify-between border-b border-blue-500/20 pb-2.5">
+        <h3 class="font-show font-bold text-lg">⚙️ Pengaturan Studio TV</h3>
+        <button type="button" data-close-modal="modal-settings" class="btn-tv btn-ghost px-3 rounded-xl text-xs font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-display font-bold uppercase tracking-wider text-sky-500 dark:text-sky-300 mb-2">
+          Pencahayaan Panggung:
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnThemeDark" class="btn-tv btn-royal rounded-xl text-xs font-bold">
+            🌙 Studio Malam (Dark)
+          </button>
+          <button type="button" id="btnThemeLight" class="btn-tv btn-ghost rounded-xl text-xs font-bold">
+            ☀️ Studio Terang (Light)
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-display font-bold uppercase tracking-wider text-sky-500 dark:text-sky-300 mb-2">
+          Warna Neon Aksen:
+        </label>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-accent-choice="gold" class="btn-tv rounded-xl border-2 border-amber-400 bg-amber-500/20 text-xs font-bold">Emas</button>
+          <button type="button" data-accent-choice="cyan" class="btn-tv rounded-xl border-2 border-sky-400 bg-sky-500/20 text-xs font-bold">Cyan</button>
+          <button type="button" data-accent-choice="crimson" class="btn-tv rounded-xl border-2 border-rose-400 bg-rose-500/20 text-xs font-bold">Merah</button>
+          <button type="button" data-accent-choice="emerald" class="btn-tv rounded-xl border-2 border-emerald-400 bg-emerald-500/20 text-xs font-bold">Zamrud</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-blue-950/50 border border-sky-400/20">
+        <div>
+          <div class="text-xs font-bold">🔊 Efek Suara Bel & Panggung</div>
+          <div class="text-[11px] text-slate-400">Audio sintetis Web Audio API</div>
+        </div>
+        <button type="button" id="btnToggleSound" class="btn-tv btn-emerald px-4 rounded-xl text-xs font-bold">
+          AKTIF
+        </button>
+      </div>
+
+      <button type="button" data-close-modal="modal-settings" class="btn-tv btn-gold w-full py-3 rounded-2xl font-show font-bold text-sm">
+        SIMPAN & TUTUP
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: BANK SOAL KUSTOM ==================== -->
+  <div id="modal-custom-q" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="stage-panel w-full max-w-lg rounded-3xl p-5 space-y-3.5 max-h-[90dvh] flex flex-col animate-pop">
+      <div class="flex items-center justify-between border-b border-blue-500/20 pb-2.5">
+        <div>
+          <h3 class="font-show font-bold text-lg">📝 Bank Soal Kustom (<span id="customQCount">0</span>)</h3>
+          <p class="text-[11px] text-slate-400">Tambah, edit, atau hapus soal buatanmu sendiri!</p>
+        </div>
+        <button type="button" data-close-modal="modal-custom-q" class="btn-tv btn-ghost px-3 rounded-xl text-xs font-bold">✕</button>
+      </div>
+
+      <form id="customQuestionForm" class="space-y-2">
+        <input
+          id="customQText"
+          type="text"
+          maxlength="140"
+          placeholder="Tulis pertanyaan kuis di sini..."
+          class="w-full min-h-[46px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#04091a] border border-blue-500/40 text-xs sm:text-sm font-semibold focus:outline-none focus:border-amber-400"
+        />
+        <div class="flex gap-2">
+          <input
+            id="customQAnswer"
+            type="text"
+            maxlength="70"
+            placeholder="Jawaban (pisahkan koma jika ada sinonim)"
+            class="flex-1 min-w-0 min-h-[46px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#04091a] border border-blue-500/40 text-xs sm:text-sm font-semibold focus:outline-none focus:border-amber-400"
+          />
+          <button type="submit" id="customQSubmitBtn" class="btn-tv btn-emerald px-4 rounded-xl font-display font-bold text-xs shrink-0">
+            + TAMBAH
+          </button>
+          <button type="button" id="customQCancelEditBtn" class="hidden btn-tv btn-ghost px-3 rounded-xl text-xs font-bold shrink-0">
+            Batal
+          </button>
+        </div>
+      </form>
+
+      <div id="customQList" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[120px]"></div>
+
+      <button type="button" data-close-modal="modal-custom-q" class="btn-tv btn-royal w-full py-3 rounded-2xl font-show font-bold text-sm">
+        SELESAI
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: RIWAYAT & STATISTIK ==================== -->
+  <div id="modal-history" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="stage-panel w-full max-w-lg rounded-3xl p-5 space-y-3.5 max-h-[90dvh] flex flex-col animate-pop">
+      <div class="flex items-center justify-between border-b border-blue-500/20 pb-2.5">
+        <div>
+          <h3 class="font-show font-bold text-lg">📜 Riwayat & Statistik</h3>
+          <p class="text-[11px] text-slate-400">Catatan pertandingan, akurasi & rekor skor</p>
+        </div>
+        <button type="button" data-close-modal="modal-history" class="btn-tv btn-ghost px-3 rounded-xl text-xs font-bold">✕</button>
+      </div>
+
+      <div id="historyListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[140px]"></div>
+
+      <div class="flex gap-2 pt-2 border-t border-blue-500/20">
+        <button type="button" id="btnExportHistory" class="btn-tv btn-ghost px-3.5 rounded-xl text-xs font-bold text-sky-400">
+          📤 Salin JSON
+        </button>
+        <button type="button" id="btnClearHistory" class="btn-tv btn-ghost px-3.5 rounded-xl text-xs font-bold text-rose-400">
+          🗑️ Hapus
+        </button>
+        <button type="button" data-close-modal="modal-history" class="btn-tv btn-royal flex-1 rounded-xl text-xs font-bold">
+          TUTUP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 w-full text-center py-2 px-3 text-[10px] font-display font-semibold tracking-wider text-slate-500 dark:text-sky-400/50">
+    CERDAS CERMAT • ARENA KUIS TV MULTIPLAYER
+  </footer>
+
+  <!-- ==================== COMPLETE GAME ENGINE ==================== -->
+  <script>
+    /* =========================================================================
+       1. BANK SOAL LENGKAP (10 KATEGORI, 165 SOAL BERKUALITAS + SINONIM)
+       ========================================================================= */
+    const QUESTION_BANK = [
+      // 1. PENGETAHUAN UMUM (17)
+      { cat: 'UMUM', q: 'Apa nama ibu kota negara Jepang?', a: ['tokyo'], hint: 'Kota metropolitan terbesar di Jepang' },
+      { cat: 'UMUM', q: 'Planet terbesar di tata surya kita adalah?', a: ['jupiter', 'yupiter'], hint: 'Planet kelima dari Matahari' },
+      { cat: 'UMUM', q: 'Mata uang resmi negara Inggris adalah?', a: ['poundsterling', 'pound sterling', 'pound'], hint: 'Simbolnya £' },
+      { cat: 'UMUM', q: 'Gunung tertinggi di dunia yang terletak di Himalaya adalah?', a: ['everest', 'gunung everest', 'mount everest'], hint: 'Tingginya 8.848 mdpl' },
+      { cat: 'UMUM', q: 'Benua terkecil di dunia adalah?', a: ['australia'], hint: 'Sekaligus nama negara kanguru' },
+      { cat: 'UMUM', q: 'Samudra terluas di permukaan Bumi adalah Samudra?', a: ['pasifik', 'samudra pasifik'], hint: 'Mengapit Asia dan Amerika' },
+      { cat: 'UMUM', q: 'Negara yang dijuluki Negeri Gajah Putih adalah?', a: ['thailand'], hint: 'Ibu kotanya Bangkok' },
+      { cat: 'UMUM', q: 'Alat untuk mengukur suhu tubuh atau ruangan adalah?', a: ['termometer', 'thermometer'], hint: 'Satuan Celcius' },
+      { cat: 'UMUM', q: 'Lambang kimia untuk air adalah?', a: ['h2o'], hint: 'Dua atom Hidrogen dan satu Oksigen' },
+      { cat: 'UMUM', q: 'Negara kincir angin di benua Eropa adalah?', a: ['belanda', 'netherlands', 'holland'], hint: 'Ibu kotanya Amsterdam' },
+      { cat: 'UMUM', q: 'Satelit alami yang mengorbit planet Bumi adalah?', a: ['bulan', 'moon'], hint: 'Bercahaya di malam hari' },
+      { cat: 'UMUM', q: 'Sungai terpanjang di Indonesia yang berada di Kalimantan Barat adalah Sungai?', a: ['kapuas', 'sungai kapuas'], hint: 'Diawali huruf K' },
+      { cat: 'UMUM', q: 'Gas yang paling banyak terkandung di atmosfer Bumi adalah?', a: ['nitrogen'], hint: 'Sekitar 78% komposisi udara' },
+      { cat: 'UMUM', q: 'Menara miring terkenal di Eropa berada di negara?', a: ['italia', 'italy'], hint: 'Menara Pisa' },
+      { cat: 'UMUM', q: 'Organ tubuh manusia yang berfungsi memompa darah adalah?', a: ['jantung'], hint: 'Berdetak di dada' },
+      { cat: 'UMUM', q: 'Pulau terbesar di Indonesia yang seluruh wilayahnya masuk RI adalah?', a: ['sumatra', 'sumatera'], hint: 'Bagian barat Indonesia' },
+      { cat: 'UMUM', q: 'Terusan buatan di Mesir yang menghubungkan Laut Tengah dan Laut Merah adalah Terusan?', a: ['suez', 'terusan suez'], hint: 'Jalur kapal internasional' },
+
+      // 2. DUNIA HEWAN (17)
+      { cat: 'HEWAN', q: 'Mamalia darat tercepat di dunia yang memiliki bintik hitam adalah?', a: ['cheetah', 'citah'], hint: 'Kecepatannya 110 km/jam' },
+      { cat: 'HEWAN', q: 'Hewan laut terbesar di dunia yang bernapas dengan paru-paru adalah?', a: ['paus biru', 'ikan paus biru', 'paus'], hint: 'Mamalia raksasa samudra' },
+      { cat: 'HEWAN', q: 'Burung yang tidak bisa terbang namun jago berenang di kutub selatan adalah?', a: ['penguin', 'pinguin'], hint: 'Hitam putih seperti tuksedo' },
+      { cat: 'HEWAN', q: 'Hewan berkantung asli Australia yang melompat dengan kaki belakang adalah?', a: ['kanguru', 'kangguru'], hint: 'Membawa anak di kantung' },
+      { cat: 'HEWAN', q: 'Reptil yang dapat mengubah warna kulitnya untuk berkamuflase adalah?', a: ['bunglon'], hint: 'Lidahnya panjang lengket' },
+      { cat: 'HEWAN', q: 'Hewan pengerat terbesar di dunia yang terkenal santai dan ramah adalah?', a: ['kapibara', 'capybara'], hint: 'Dijuluki masbro' },
+      { cat: 'HEWAN', q: 'Kadal purba raksasa asli Nusa Tenggara Timur adalah?', a: ['komodo'], hint: 'Memiliki air liur berbisa' },
+      { cat: 'HEWAN', q: 'Hewan darat tertinggi di dunia dengan leher sangat panjang adalah?', a: ['jerapah'], hint: 'Corak cokelat kotak-kotak' },
+      { cat: 'HEWAN', q: 'Serangga penghasil madu yang hidup berkoloni adalah?', a: ['lebah', 'tawon madu'], hint: 'Sarangnya berbentuk segi enam' },
+      { cat: 'HEWAN', q: 'Satu-satunya mamalia yang dapat terbang dan tidur terbalik di siang hari adalah?', a: ['kelelawar', 'kalong'], hint: 'Hewan nokturnal' },
+      { cat: 'HEWAN', q: 'Hewan laut bertentakel delapan yang memiliki tiga jantung dan tinta hitam adalah?', a: ['gurita'], hint: 'Cerdas menyamar di karang' },
+      { cat: 'HEWAN', q: 'Beruang hitam putih pemakan bambu asal Tiongkok adalah?', a: ['panda'], hint: 'Lingkaran hitam di mata' },
+      { cat: 'HEWAN', q: 'Hewan yang dijuluki Raja Hutan adalah?', a: ['singa'], hint: 'Pejantannya bersurai lebat' },
+      { cat: 'HEWAN', q: 'Hewan bersisik keras pemakan semut yang menggulung seperti bola saat terancam adalah?', a: ['trenggiling'], hint: 'Dilindungi undang-undang' },
+      { cat: 'HEWAN', q: 'Kuda belang hitam putih yang hidup di padang rumput Afrika adalah?', a: ['zebra'], hint: 'Corak garisnya unik' },
+      { cat: 'HEWAN', q: 'Primata berbulu kemerahan cerdas asli hutan Kalimantan dan Sumatra adalah?', a: ['orangutan', 'orang utan'], hint: 'Berarti manusia hutan' },
+      { cat: 'HEWAN', q: 'Hewan pemakan segala (tumbuhan dan daging) disebut?', a: ['omnivora'], hint: 'Contohnya ayam dan beruang' },
+
+      // 3. KEHIDUPAN ANAK SEKOLAH (16)
+      { cat: 'SEKOLAH', q: 'Hasil dari 12 dikali 8 adalah?', a: ['96', 'sembilan puluh enam'], hint: '80 + 16' },
+      { cat: 'SEKOLAH', q: 'Bapak Pendidikan Nasional Indonesia pendiri Taman Siswa adalah?', a: ['ki hajar dewantara', 'ki hadjar dewantara'], hint: 'Ing Ngarso Sung Tulodo' },
+      { cat: 'SEKOLAH', q: 'Apa kepanjangan dari OSIS di sekolah?', a: ['organisasi siswa intra sekolah'], hint: 'Wadah kegiatan siswa SMP/SMA' },
+      { cat: 'SEKOLAH', q: 'Proses tumbuhan hijau membuat makanan dengan bantuan cahaya matahari disebut?', a: ['fotosintesis'], hint: 'Membutuhkan klorofil' },
+      { cat: 'SEKOLAH', q: 'Sudut yang besarnya tepat 90 derajat disebut sudut?', a: ['siku-siku', 'siku siku'], hint: 'Seperti pojok buku' },
+      { cat: 'SEKOLAH', q: 'Akar kuadrat dari 144 adalah?', a: ['12', 'dua belas'], hint: '12 x 12' },
+      { cat: 'SEKOLAH', q: 'Sinonim dari kata "cerdas" adalah?', a: ['pintar', 'pandai', 'jenius'], hint: 'Lawan kata bodoh' },
+      { cat: 'SEKOLAH', q: 'Antonim (lawan kata) dari "hemat" adalah?', a: ['boros'], hint: 'Suka menghamburkan uang' },
+      { cat: 'SEKOLAH', q: 'Warna seragam bawahan siswa SMP negeri di Indonesia adalah?', a: ['biru tua', 'biru', 'biru dongker'], hint: 'Atasannya putih' },
+      { cat: 'SEKOLAH', q: 'Upacara bendera di sekolah umumnya dilaksanakan setiap hari?', a: ['senin'], hint: 'Hari pertama masuk sekolah' },
+      { cat: 'SEKOLAH', q: 'Zat hijau daun pada tumbuhan disebut?', a: ['klorofil'], hint: 'Berperan dalam fotosintesis' },
+      { cat: 'SEKOLAH', q: 'Bentuk baku dari kata "apotik" dalam KBBI adalah?', a: ['apotek'], hint: 'Tempat membeli obat' },
+      { cat: 'SEKOLAH', q: 'Lagu kebangsaan Indonesia ciptaan W.R. Supratman berjudul?', a: ['indonesia raya'], hint: 'Dinyanyikan saat upacara' },
+      { cat: 'SEKOLAH', q: 'Bangun datar yang memiliki 3 sisi dan jumlah sudutnya 180 derajat adalah?', a: ['segitiga'], hint: 'Sama sisi, sama kaki, siku-siku' },
+      { cat: 'SEKOLAH', q: 'Alat laboratorium untuk melihat benda atau mikroorganisme yang sangat kecil adalah?', a: ['mikroskop'], hint: 'Memiliki lensa okuler dan objektif' },
+      { cat: 'SEKOLAH', q: 'Ibukota provinsi Jawa Tengah adalah?', a: ['semarang'], hint: 'Terkenal dengan Lawang Sewu' },
+
+      // 4. OLAHRAGA (16)
+      { cat: 'OLAHRAGA', q: 'Jumlah pemain inti satu tim sepak bola di lapangan adalah?', a: ['11', 'sebelas'], hint: '10 pemain + 1 kiper' },
+      { cat: 'OLAHRAGA', q: 'Induk organisasi sepak bola dunia adalah?', a: ['fifa'], hint: 'Penyelenggara Piala Dunia' },
+      { cat: 'OLAHRAGA', q: 'Olahraga raket dengan bola berbulu (shuttlecock) andalan Indonesia adalah?', a: ['bulu tangkis', 'bulutangkis', 'badminton'], hint: 'Taufik Hidayat & Kevin/Marcus' },
+      { cat: 'OLAHRAGA', q: 'Jumlah pemain satu tim bola voli di dalam lapangan adalah?', a: ['6', 'enam'], hint: 'Setengah lusin' },
+      { cat: 'OLAHRAGA', q: 'Tembakan dari luar garis lengkung pada bola basket bernilai berapa poin?', a: ['3', 'tiga', '3 poin'], hint: 'Three point shot' },
+      { cat: 'OLAHRAGA', q: 'Pelanggaran posisi penyerang di belakang bek lawan sebelum bola diumpan disebut?', a: ['offside'], hint: 'Hakim garis angkat bendera' },
+      { cat: 'OLAHRAGA', q: 'Ajang pesta olahraga terbesar di dunia setiap 4 tahun sekali adalah?', a: ['olimpiade', 'olympics'], hint: 'Lambangnya 5 cincin' },
+      { cat: 'OLAHRAGA', q: 'Istilah mencetak 3 gol oleh satu pemain dalam satu pertandingan sepak bola disebut?', a: ['hattrick', 'hat-trick', 'hat trick'], hint: 'Tiga gol' },
+      { cat: 'OLAHRAGA', q: 'Olahraga lari jarak jauh sejauh 42,195 kilometer disebut?', a: ['maraton', 'marathon'], hint: 'Menguji ketahanan fisik' },
+      { cat: 'OLAHRAGA', q: 'Pukulan keras menukik tajam dalam bulu tangkis atau voli disebut?', a: ['smash', 'smes'], hint: 'Pukulan pencetak poin' },
+      { cat: 'OLAHRAGA', q: 'Induk organisasi sepak bola di Indonesia adalah?', a: ['pssi'], hint: 'Persatuan Sepak Bola Seluruh Indonesia' },
+      { cat: 'OLAHRAGA', q: 'Skor kosong (0) dalam permainan tenis atau bulu tangkis sering disebut?', a: ['love', 'kosong', 'nol'], hint: 'Bahasa Inggris artinya cinta' },
+      { cat: 'OLAHRAGA', q: 'Kartu tanda pemain sepak bola harus keluar lapangan adalah kartu?', a: ['merah', 'kartu merah'], hint: 'Setelah dua kartu kuning' },
+      { cat: 'OLAHRAGA', q: 'Gaya renang tercepat dengan posisi dada menghadap ke air disebut gaya?', a: ['bebas', 'gaya bebas', 'freestyle'], hint: 'Crawl' },
+      { cat: 'OLAHRAGA', q: 'Permainan bola kecil di atas meja dengan bet kayu disebut tenis meja atau?', a: ['pingpong', 'ping pong'], hint: 'Bunyinya ping-pong' },
+      { cat: 'OLAHRAGA', q: 'Jumlah set maksimal dalam pertandingan bulu tangkis resmi (rubber game) adalah?', a: ['3', 'tiga', '3 set'], hint: 'Best of three' },
+
+      // 5. BUAH & TUMBUHAN (16)
+      { cat: 'BUAH', q: 'Buah berkulit duri tajam beraroma menyengat yang dijuluki King of Fruits adalah?', a: ['durian', 'duren'], hint: 'Daging buahnya kuning lembut' },
+      { cat: 'BUAH', q: 'Buah yang bijinya berada di bagian luar kulitnya dan berwarna merah adalah?', a: ['stroberi', 'strawberry'], hint: 'Rasanya asam manis segar' },
+      { cat: 'BUAH', q: 'Buah berkulit ungu tua dengan mahkota kelopak hijau yang dijuluki Queen of Fruits adalah?', a: ['manggis'], hint: 'Daging buahnya putih beruas' },
+      { cat: 'BUAH', q: 'Buah besar berkulit hijau bergaris dengan daging merah berair banyak adalah?', a: ['semangka'], hint: 'Segar dimakan saat panas' },
+      { cat: 'BUAH', q: 'Buah berwarna kuning melengkung makanan favorit monyet adalah?', a: ['pisang'], hint: 'Kaya kalium' },
+      { cat: 'BUAH', q: 'Buah tropis bersisik cokelat khas Bali yang dalam bahasa Inggris disebut snake fruit adalah?', a: ['salak'], hint: 'Manis sepat' },
+      { cat: 'BUAH', q: 'Buah berbiji satu besar di tengah yang sering dibuat jus cokelat atau guacamole adalah?', a: ['alpukat', 'apokat'], hint: 'Kaya lemak sehat' },
+      { cat: 'BUAH', q: 'Buah kuning bermahkota daun di atasnya yang menjadi rumah SpongeBob adalah?', a: ['nanas'], hint: 'Asam manis' },
+      { cat: 'BUAH', q: 'Buah merah berambut halus dengan daging putih manis di dalamnya adalah?', a: ['rambutan'], hint: 'Berasal dari kata rambut' },
+      { cat: 'BUAH', q: 'Sayuran berwarna oranye kaya vitamin A kesukaan kelinci adalah?', a: ['wortel'], hint: 'Baik untuk kesehatan mata' },
+      { cat: 'BUAH', q: 'Buah kecil bulat hijau atau ungu bergerombol yang dapat diolah menjadi kismis adalah?', a: ['anggur'], hint: 'Tanaman merambat' },
+      { cat: 'BUAH', q: 'Tumbuhan gurun berduri yang menyimpan cadangan air di batangnya adalah?', a: ['kaktus'], hint: 'Daunnya berubah jadi duri' },
+      { cat: 'BUAH', q: 'Pohon tropis yang tunasnya menjadi lambang Gerakan Pramuka adalah pohon?', a: ['kelapa', 'nyiur'], hint: 'Buahnya berisi air segar' },
+      { cat: 'BUAH', q: 'Buah lonjong berdaging oranye lembut dengan biji hitam kecil banyak di tengah adalah?', a: ['pepaya', 'kates'], hint: 'Melancarkan pencernaan' },
+      { cat: 'BUAH', q: 'Bunga nasional Indonesia yang berwarna putih kecil dan harum adalah?', a: ['melati', 'bunga melati'], hint: 'Puspa bangsa' },
+      { cat: 'BUAH', q: 'Bunga raksasa langka asli Bengkulu yang berbau busuk saat mekar adalah?', a: ['rafflesia arnoldii', 'raflesia', 'rafflesia'], hint: 'Puspa langka Indonesia' },
+
+      // 6. ANAK TONGKRONGAN & TEBAK LOGIKA (17)
+      { cat: 'TONGKRONGAN', q: 'Singkatan gaul "FOMO" artinya takut ketinggalan tren. Apa kepanjangannya?', a: ['fear of missing out'], hint: '4 kata bahasa Inggris' },
+      { cat: 'TONGKRONGAN', q: 'Tebak logika: Bulan apa yang punya 28 hari?', a: ['semua bulan', 'semuanya', '12 bulan'], hint: 'Jangan terkecoh Februari saja!' },
+      { cat: 'TONGKRONGAN', q: 'Istilah gaul untuk seseorang yang tiba-tiba menghilang tanpa kabar saat PDKT adalah?', a: ['ghosting'], hint: 'Berasal dari kata hantu' },
+      { cat: 'TONGKRONGAN', q: 'Tebak-tebakan: Gajah terbang kelihatan apanya?', a: ['bohongnya', 'bohong'], hint: 'Mana ada gajah terbang!' },
+      { cat: 'TONGKRONGAN', q: 'Singkatan "OTW" sering dipakai teman tongkrongan saat masih di rumah. Apa kepanjangannya?', a: ['on the way'], hint: 'Artinya sedang di jalan' },
+      { cat: 'TONGKRONGAN', q: 'Tebak logika: Ayah Rina punya 5 anak: Nana, Nini, Nunu, Nene. Siapa anak kelima?', a: ['rina'], hint: 'Baca kalimat pertamanya!' },
+      { cat: 'TONGKRONGAN', q: 'Istilah gaul untuk patungan bayar makanan atau nongkrong bareng adalah?', a: ['split bill', 'patungan'], hint: 'Bagi tagihan' },
+      { cat: 'TONGKRONGAN', q: 'Tebak-tebakan: Pintu apa yang didorong 10 orang pun tidak bakal terbuka?', a: ['pintu geser', 'pintu tarik', 'pintu yang ada tulisan tarik'], hint: 'Bukan didorong cara bukanya' },
+      { cat: 'TONGKRONGAN', q: 'Kata gaul "POV" yang sering muncul di video pendek adalah singkatan dari?', a: ['point of view'], hint: 'Sudut pandang' },
+      { cat: 'TONGKRONGAN', q: 'Tebak logika: Benda apa yang kalau dipotong malah semakin tinggi?', a: ['celana', 'celana panjang'], hint: 'Dipakai di kaki' },
+      { cat: 'TONGKRONGAN', q: 'Istilah untuk orang yang suka pamer barang atau pencapaian di media sosial adalah?', a: ['flexing'], hint: 'Pamer halus maupun terang-terangan' },
+      { cat: 'TONGKRONGAN', q: 'Tebak-tebakan: Kenapa air laut asin?', a: ['karena ikannya keringetan', 'ikannya keringetan', 'ikan keringetan'], hint: 'Jawaban receh tongkrongan' },
+      { cat: 'TONGKRONGAN', q: 'Singkatan "CMIIW" di chat artinya koreksi jika aku salah. Apa kepanjangannya?', a: ['correct me if im wrong', 'correct me if i am wrong'], hint: '5 kata bahasa Inggris' },
+      { cat: 'TONGKRONGAN', q: 'Tebak logika: Ada 10 burung di pohon, ditembak 1 kena. Sisa berapa burung di pohon?', a: ['0', 'nol', 'habis', 'tidak ada'], hint: 'Yang lain kabur dengar suara tembakan!' },
+      { cat: 'TONGKRONGAN', q: 'Tebak logika: Semakin banyak diambil, semakin besar ukurannya. Benda apakah itu?', a: ['lubang', 'lobang', 'galian'], hint: 'Digali di tanah' },
+      { cat: 'TONGKRONGAN', q: 'Singkatan "GABUT" dalam bahasa anak sekolah adalah gabungan dari kata?', a: ['gaji buta'], hint: 'Tidak ada kerjaan' },
+      { cat: 'TONGKRONGAN', q: 'Tebak logika: Apa yang selalu datang tapi tidak pernah tiba hari ini?', a: ['besok', 'hari esok'], hint: 'Selalu setelah hari ini' },
+
+      // 7. SEJARAH & BUDAYA NUSANTARA (17)
+      { cat: 'BUDAYA', q: 'Candi Buddha terbesar di dunia yang berada di Magelang adalah?', a: ['borobudur', 'candi borobudur'], hint: 'Terletak di Jawa Tengah' },
+      { cat: 'BUDAYA', q: 'Tanggal berapa Hari Kemerdekaan Republik Indonesia diperingati?', a: ['17 agustus', '17 agustus 1945'], hint: 'Bulan kedelapan' },
+      { cat: 'BUDAYA', q: 'Senjata tradisional khas Jawa yang bilahnya berkelok-kelok disebut?', a: ['keris'], hint: 'Diakui UNESCO' },
+      { cat: 'BUDAYA', q: 'Alat musik tradisional Sunda yang terbuat dari bambu dan digoyangkan adalah?', a: ['angklung'], hint: 'Dari Jawa Barat' },
+      { cat: 'BUDAYA', q: 'Patih Kerajaan Majapahit yang terkenal dengan Sumpah Palapa adalah?', a: ['gajah mada', 'patih gajah mada'], hint: 'Menyatukan Nusantara' },
+      { cat: 'BUDAYA', q: 'Rumah adat tradisional masyarakat Minangkabau yang atapnya melengkung runcing adalah?', a: ['rumah gadang', 'gadang'], hint: 'Sumatra Barat' },
+      { cat: 'BUDAYA', q: 'Tarian tradisional asal Aceh yang ditarikan secara duduk berkelompok dengan gerakan tangan super cepat adalah Tari?', a: ['saman', 'tari saman'], hint: 'Tari seribu tangan' },
+      { cat: 'BUDAYA', q: 'Siapa penjahit bendera pusaka Sang Saka Merah Putih pada tahun 1945?', a: ['fatmawati', 'ibu fatmawati'], hint: 'Istri Presiden Soekarno' },
+      { cat: 'BUDAYA', q: 'Kain tradisional Indonesia yang dilukis menggunakan canting dan malam (lilin) adalah?', a: ['batik'], hint: 'Hari Batik Nasional 2 Oktober' },
+      { cat: 'BUDAYA', q: 'Semboyan negara Indonesia yang tertulis pada pita burung Garuda adalah?', a: ['bhinneka tunggal ika'], hint: 'Berbeda-beda tetapi tetap satu' },
+      { cat: 'BUDAYA', q: 'Pertunjukan boneka kulit tradisional Jawa yang dimainkan oleh seorang dalang adalah?', a: ['wayang kulit', 'wayang'], hint: 'Diiringi gamelan' },
+      { cat: 'BUDAYA', q: 'Sumpah Pemuda diikrarkan pada tanggal 28 Oktober tahun?', a: ['1928'], hint: 'Satu Nusa, Satu Bangsa, Satu Bahasa' },
+      { cat: 'BUDAYA', q: 'Pahlawan nasional wanita asal Jepara yang memperjuangkan emansipasi wanita adalah?', a: ['kartini', 'r a kartini', 'raden ajeng kartini'], hint: 'Habis Gelap Terbitlah Terang' },
+      { cat: 'BUDAYA', q: 'Candi Hindu terbesar di Indonesia yang berada di perbatasan Yogyakarta dan Jawa Tengah adalah?', a: ['prambanan', 'candi prambanan'], hint: 'Kisah Roro Jonggrang' },
+      { cat: 'BUDAYA', q: 'Alat musik petik tradisional khas Pulau Rote, Nusa Tenggara Timur yang terbuat dari daun lontar adalah?', a: ['sasando'], hint: 'Bentuknya seperti kipas melengkung' },
+      { cat: 'BUDAYA', q: 'Kerajaan Hindu tertua di Indonesia yang terletak di Kalimantan Timur adalah Kerajaan?', a: ['kutai', 'kerajaan kutai'], hint: 'Rajanya Mulawarman' },
+      { cat: 'BUDAYA', q: 'Tarian asal Bali yang diiringi paduan suara "cak-cak-cak" oleh puluhan penari pria adalah Tari?', a: ['kecak', 'tari kecak'], hint: 'Menceritakan kisah Ramayana' },
+
+      // 8. SAINS & TEKNOLOGI (17)
+      { cat: 'SAINS', q: 'Penemu lampu pijar yang paling terkenal di dunia adalah?', a: ['thomas alfa edison', 'thomas alva edison', 'edison'], hint: 'Inisial T.A.E.' },
+      { cat: 'SAINS', q: 'Gaya yang menarik semua benda jatuh ke arah pusat Bumi disebut gaya?', a: ['gravitasi'], hint: 'Ditemukan Isaac Newton' },
+      { cat: 'SAINS', q: 'Otak utama pemroses data di dalam komputer atau HP sering disingkat?', a: ['cpu', 'prosesor', 'processor'], hint: 'Central Processing Unit' },
+      { cat: 'SAINS', q: 'Apa kepanjangan dari Wi-Fi atau jaringan tanpa kabel yang biasa dipakai internetan?', a: ['wireless fidelity'], hint: '2 kata bahasa Inggris' },
+      { cat: 'SAINS', q: 'Perubahan wujud benda dari padat langsung menjadi gas tanpa mencair disebut?', a: ['menyublim', 'sublimasi'], hint: 'Contohnya kapur barus' },
+      { cat: 'SAINS', q: 'Planet dalam tata surya yang terkenal memiliki cincin besar bercahaya adalah?', a: ['saturnus'], hint: 'Planet keenam dari Matahari' },
+      { cat: 'SAINS', q: 'Satuan internasional (SI) untuk kuat arus listrik adalah?', a: ['ampere'], hint: 'Disingkat huruf A' },
+      { cat: 'SAINS', q: 'Sistem operasi HP berlogo robot hijau yang dikembangkan Google adalah?', a: ['android'], hint: 'Pesaing iOS' },
+      { cat: 'SAINS', q: 'Kecerdasan buatan yang kini banyak dipakai untuk membantu pekerjaan digital sering disingkat?', a: ['ai', 'artificial intelligence'], hint: '2 huruf' },
+      { cat: 'SAINS', q: 'Logam yang berwujud cair pada suhu ruang dan biasa dipakai di termometer lama adalah?', a: ['raksa', 'air raksa', 'merkuri'], hint: 'Lambang kimianya Hg' },
+      { cat: 'SAINS', q: 'Benda langit yang sering disebut bintang jatuh saat memasuki atmosfer Bumi adalah?', a: ['meteor'], hint: 'Habis terbakar di atmosfer' },
+      { cat: 'SAINS', q: 'Kecepatan cahaya di ruang hampa adalah sekitar 300.000 kilometer per?', a: ['detik', 'sekon'], hint: 'Sangat cepat!' },
+      { cat: 'SAINS', q: 'Tombol kombinasi pada keyboard komputer untuk menyalin (copy) teks adalah Ctrl +?', a: ['c', 'ctrl c'], hint: 'Huruf pertama kata Copy' },
+      { cat: 'SAINS', q: 'Planet terdekat dengan Matahari di tata surya kita adalah?', a: ['merkurius'], hint: 'Planet terkecil' },
+      { cat: 'SAINS', q: 'Bagian mata manusia yang berfungsi mengatur banyak sedikitnya cahaya yang masuk adalah?', a: ['pupil', 'iris'], hint: 'Lingkaran hitam di tengah mata' },
+      { cat: 'SAINS', q: 'Perangkat keras komputer yang berfungsi menampilkan gambar visual ke pengguna adalah?', a: ['monitor', 'layar'], hint: 'Mirip layar TV' },
+      { cat: 'SAINS', q: 'Vitamin yang diproduksi tubuh saat kulit terkena sinar matahari pagi adalah Vitamin?', a: ['d', 'vitamin d'], hint: 'Baik untuk tulang' },
+
+      // 9. FILM, MUSIK & GAME (16)
+      { cat: 'HIBURAN', q: 'Karakter tukang ledeng ikonik berbaju merah dari game Nintendo adalah?', a: ['mario', 'super mario'], hint: 'Punya saudara bernama Luigi' },
+      { cat: 'HIBURAN', q: 'Film animasi Indonesia tentang anak laki-laki bertopi merah dan teman-temannya di kampung adalah?', a: ['si juki', 'adit sopo jarwo', 'adit & sopo jarwo'], hint: 'Bang Jarwo & Bang Sopo' },
+      { cat: 'HIBURAN', q: 'Game sandbox kotak-kotak di mana pemain menambang blok dan melawan Creeper adalah?', a: ['minecraft'], hint: 'Karakternya Steve dan Alex' },
+      { cat: 'HIBURAN', q: 'Superhero Marvel yang mendapat kekuatan setelah digigit laba-laba radioaktif adalah?', a: ['spiderman', 'spider-man', 'spider man'], hint: 'Peter Parker' },
+      { cat: 'HIBURAN', q: 'Alat musik berdawai enam yang dimainkan dengan cara dipetik adalah?', a: ['gitar'], hint: 'Ada versi akustik dan elektrik' },
+      { cat: 'HIBURAN', q: 'Karakter spons kuning kotak yang tinggal di dalam buah nanas di Bikini Bottom adalah?', a: ['spongebob', 'spongebob squarepants'], hint: 'Sahabat Patrick Star' },
+      { cat: 'HIBURAN', q: 'Robot kucing biru dari abad ke-22 yang memiliki kantong ajaib adalah?', a: ['doraemon'], hint: 'Suka kue dorayaki' },
+      { cat: 'HIBURAN', q: 'Game MOBA 5v5 di HP yang sangat populer di Indonesia dengan istilah "Savage" dan "Lord" adalah?', a: ['mobile legends', 'ml', 'mlbb'], hint: 'Mobile Legends: Bang Bang' },
+      { cat: 'HIBURAN', q: 'Tokoh penyihir muda berkacamata dengan bekas luka petir di dahinya adalah?', a: ['harry potter'], hint: 'Sekolah di Hogwarts' },
+      { cat: 'HIBURAN', q: 'Tangga nada diatonis terdiri dari 7 nada dasar: Do, Re, Mi, Fa, Sol, La, dan?', a: ['si'], hint: 'Nada ketujuh' },
+      { cat: 'HIBURAN', q: 'Ninja berambut pirang dari desa Konoha yang bercita-cita menjadi Hokage adalah?', a: ['naruto', 'naruto uzumaki'], hint: 'Jurus seribu bayangan' },
+      { cat: 'HIBURAN', q: 'Bajak laut bertopi jerami dalam anime One Piece yang tubuhnya elastis seperti karet adalah?', a: ['luffy', 'monkey d luffy'], hint: 'Ingin menjadi Raja Bajak Laut' },
+      { cat: 'HIBURAN', q: 'Monster listrik berwarna kuning menggemaskan yang menjadi maskot utama Pokemon adalah?', a: ['pikachu'], hint: 'Jurus Thunderbolt' },
+      { cat: 'HIBURAN', q: 'Film Disney tentang putri berkuasa es yang menyanyikan lagu "Let It Go" adalah?', a: ['frozen'], hint: 'Ratu Elsa dan Putri Anna' },
+      { cat: 'HIBURAN', q: 'Game battle royale yang terkenal dengan slogan "Winner Winner Chicken Dinner" adalah?', a: ['pubg', 'pubg mobile'], hint: 'PlayerUnknowns Battlegrounds' },
+      { cat: 'HIBURAN', q: 'Alat musik perkusi yang dipukul dengan stik dan menjadi pengatur tempo band adalah?', a: ['drum'], hint: 'Ada snare, bass, simbal' },
+
+      // 10. KULINER & JAJANAN NUSANTARA (16)
+      { cat: 'KULINER', q: 'Makanan khas Padang berbahan daging sapi yang dimasak lama dengan santan dan rempah hingga kering adalah?', a: ['rendang'], hint: 'Dinobatkan makanan terenak di dunia' },
+      { cat: 'KULINER', q: 'Jajanan khas Bandung berbahan aci yang digoreng dan dibentuk bulat atau pipih adalah?', a: ['cireng', 'cimol'], hint: 'Singkatan dari aci digoreng' },
+      { cat: 'KULINER', q: 'Makanan khas Palembang berbahan ikan dan sagu yang disajikan dengan kuah cuko asam pedas adalah?', a: ['pempek', 'empek-empek', 'empek empek'], hint: 'Ada jenis kapal selam dan lenjer' },
+      { cat: 'KULINER', q: 'Makanan khas Yogyakarta yang terbuat dari nangka muda dimasak manis dengan gula merah dan santan adalah?', a: ['gudeg'], hint: 'Biasanya disajikan dengan krecek' },
+      { cat: 'KULINER', q: 'Sayuran rebus khas Indonesia yang disiram bumbu kacang kental dan kerupuk disebut?', a: ['gado-gado', 'gado gado', 'pecel'], hint: 'Salad khas Nusantara' },
+      { cat: 'KULINER', q: 'Minuman tradisional Jawa Tengah berisi cendol hijau, santan, dan gula merah cair adalah?', a: ['es dawet', 'dawet', 'es cendol'], hint: 'Dawet Ayu Banjarnegara' },
+      { cat: 'KULINER', q: 'Makanan berkuah hitam khas Jawa Timur yang warnanya berasal dari bumbu kluwek adalah?', a: ['rawon'], hint: 'Disajikan dengan tauge pendek' },
+      { cat: 'KULINER', q: 'Jajanan kue tradisional berbentuk bulat hijau berisi gula merah cair yang meletus saat digigit adalah?', a: ['klepon'], hint: 'Dibalur kelapa parut' },
+      { cat: 'KULINER', q: 'Makanan pokok pengganti nasi di Papua dan Maluku yang terbuat dari tepung sagu bertekstur kenyal seperti lem adalah?', a: ['papeda'], hint: 'Disantap dengan ikan kuah kuning' },
+      { cat: 'KULINER', q: 'Sate khas Bali yang daging ikannya dililitkan pada batang serai adalah Sate?', a: ['lilit', 'sate lilit'], hint: 'Tidak memakai tusuk bambu biasa' },
+      { cat: 'KULINER', q: 'Jajanan telur kocok yang digoreng di minyak panas lalu digulung dengan tusuk sate adalah?', a: ['telur gulung', 'telor gulung'], hint: 'Jajanan legendaris depan SD' },
+      { cat: 'KULINER', q: 'Makanan khas Betawi berupa kerak nasi ketan yang dimasak dengan telur bebek, ebi, dan serundeng adalah?', a: ['kerak telor', 'kerak telur'], hint: 'Ikon kuliner Jakarta' },
+      { cat: 'KULINER', q: 'Kudapan manis berbentuk lingkaran berlubang di tengah yang digoreng dan diberi topping gula atau cokelat adalah?', a: ['donat'], hint: 'Bentuknya seperti ban' },
+      { cat: 'KULINER', q: 'Olahan kedelai fermentasi asli Indonesia yang kaya protein dan sering digoreng tepung adalah?', a: ['tempe'], hint: 'Mendoan dan orek' },
+      { cat: 'KULINER', q: 'Makanan pedas khas Bandung berisi kerupuk basah yang dimasak dengan bumbu kencur adalah?', a: ['seblak'], hint: 'Aroma kencurnya khas' },
+      { cat: 'KULINER', q: 'Martabak manis tebal dengan taburan cokelat, kacang, dan keju di sebagian daerah disebut?', a: ['terang bulan'], hint: 'Populer di Jawa Timur dan luar Jawa' }
+    ];
+
+    const CATEGORY_META = [
+      { id: 'UMUM', label: 'Pengetahuan Umum', icon: '🌍' },
+      { id: 'HEWAN', label: 'Dunia Hewan', icon: '🦁' },
+      { id: 'SEKOLAH', label: 'Anak Sekolah', icon: '🎒' },
+      { id: 'OLAHRAGA', label: 'Olahraga', icon: '⚽' },
+      { id: 'BUAH', label: 'Buah & Tumbuhan', icon: '🍉' },
+      { id: 'TONGKRONGAN', label: 'Tongkrongan & Logika', icon: '😎' },
+      { id: 'BUDAYA', label: 'Sejarah & Budaya', icon: '🏛️' },
+      { id: 'SAINS', label: 'Sains & Teknologi', icon: '🔬' },
+      { id: 'HIBURAN', label: 'Film, Musik & Game', icon: '🎮' },
+      { id: 'KULINER', label: 'Kuliner Nusantara', icon: '🍜' }
+    ];
+
+    const TEAM_STYLES = [
+      { id: 1, name: 'REGU A', badge: 'bg-rose-500 text-white', border: 'border-rose-400', btnBg: 'from-rose-500 to-red-700' },
+      { id: 2, name: 'REGU B', badge: 'bg-sky-500 text-slate-950', border: 'border-sky-400', btnBg: 'from-sky-400 to-blue-700' },
+      { id: 3, name: 'REGU C', badge: 'bg-emerald-500 text-slate-950', border: 'border-emerald-400', btnBg: 'from-emerald-400 to-green-700' },
+      { id: 4, name: 'REGU D', badge: 'bg-amber-400 text-slate-950', border: 'border-amber-400', btnBg: 'from-amber-300 to-amber-600' }
+    ];
+
+    /* =========================================================================
+       2. STORAGE & AUDIO SYNTHESIZER (WEB AUDIO API)
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      NAME: 'cc_tv_player_name_v4',
+      THEME: 'cc_tv_theme_v4',
+      ACCENT: 'cc_tv_accent_v4',
+      SOUND: 'cc_tv_sound_v4',
+      CUSTOM_Q: 'cc_tv_custom_q_v4',
+      HISTORY: 'cc_tv_history_v4'
+    };
+
+    let soundEnabled = localStorage.getItem(STORAGE_KEYS.SOUND) !== 'false';
+    let audioCtx = null;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'buzz') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+          if (navigator.vibrate) navigator.vibrate(50);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.42);
+          if (navigator.vibrate) navigator.vibrate([35, 30, 55]);
+        } else if (type === 'wrong') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(205, now);
+          osc.frequency.linearRampToValueAtTime(130, now + 0.34);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.36);
+          if (navigator.vibrate) navigator.vibrate([85, 40, 85]);
+        } else if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(760, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(460, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.07);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+          if (navigator.vibrate) navigator.vibrate(15);
+        }
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, variant = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        info: 'bg-blue-950/95 border-sky-400 text-sky-100',
+        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100',
+        warning: 'bg-amber-950/95 border-amber-400 text-amber-100',
+        error: 'bg-rose-950/95 border-rose-400 text-rose-100'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-2xl border-2 shadow-xl text-xs font-display font-bold text-center animate-pop ${colors[variant] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2500);
+    }
+
+    /* =========================================================================
+       3. TIMER MANAGEMENT TERPUSAT (ZERO DOUBLE TIMER)
+       ========================================================================= */
+    let hostTickInterval = null;
+    let nextStepTimeout = null;
+    let heartbeatInterval = null;
+
+    function clearAllTimers() {
+      if (hostTickInterval !== null) {
+        clearInterval(hostTickInterval);
+        hostTickInterval = null;
+      }
+      if (nextStepTimeout !== null) {
+        clearTimeout(nextStepTimeout);
+        nextStepTimeout = null;
+      }
+    }
+
+    function clearHeartbeat() {
+      if (heartbeatInterval !== null) {
+        clearInterval(heartbeatInterval);
+        heartbeatInterval = null;
+      }
+    }
+
+    /* =========================================================================
+       4. VALIDASI JAWABAN CERDAS (SINONIM + LEVENSHTEIN TYPO TOLERANCE)
+       ========================================================================= */
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+      for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          const cost = b[i - 1] === a[j - 1] ? 0 : 1;
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return matrix[b.length][a.length];
+    }
+
+    function isAnswerMatch(userInput, validAnswers) {
+      const cleanedUser = normalizeText(userInput);
+      if (!cleanedUser) return false;
+
+      for (const rawTarget of validAnswers) {
+        const cleanedTarget = normalizeText(rawTarget);
+        if (!cleanedTarget) continue;
+        if (cleanedUser === cleanedTarget) return true;
+
+        if (cleanedTarget.length >= 5) {
+          const maxDist = cleanedTarget.length >= 9 ? 2 : 1;
+          if (levenshtein(cleanedUser, cleanedTarget) <= maxDist) return true;
+        }
+      }
+      return false;
+    }
+
+    /* =========================================================================
+       5. STATE & PEERJS FAST MULTI-STUN CONFIGURATION
+       ========================================================================= */
+    const PEER_CONFIG = {
+      debug: 0,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun3.l.google.com:19302' },
+          { urls: 'stun:stun4.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' }
+        ],
+        iceTransportPolicy: 'all',
+        iceCandidatePoolSize: 4
+      }
+    };
+
+    let setupIntent = 'solo'; // 'solo' | 'ffa' | 'team' | 'local1hp'
+    let networkRole = 'solo'; // 'solo' | 'host' | 'client' | 'local1hp'
+    let peer = null;
+    let roomCode = '';
+    let hostConn = null;
+    let clientConns = {};
+    let myId = 'local-player';
+    let matchSavedFlag = false;
+    let buzzActionLock = false;
+    let answerSubmitLock = false;
+    let joinRetryTimer = null;
+
+    let setupConfig = {
+      teamCount: 2,
+      rounds: 3,
+      questionsPerRound: 5,
+      typeTime: 12,
+      strikeLimit: 3,
+      powerUpsEnabled: 1,
+      selectedCategories: CATEGORY_META.map(c => c.id)
+    };
+
+    let questionPool = [];
+    let currentFullQuestion = null;
+
+    let gameState = {
+      mode: 'solo',
+      teamCount: 0,
+      config: { ...setupConfig },
+      players: [],
+      currentRound: 1,
+      currentQuestionIdx: 0,
+      phase: 'waiting', // 'waiting' | 'question_open' | 'player_typing' | 'reveal' | 'round_summary' | 'podium'
+      activeQuestion: null,
+      activeBuzzerPlayerId: null,
+      lockedPlayerIds: [],
+      questionTimeLeft: 20,
+      typingTimeLeft: 12,
+      revealInfo: null
+    };
+
+    /* =========================================================================
+       6. VIEW ROUTING & STUDIO THEME MANAGEMENT
+       ========================================================================= */
+    function switchView(viewId) {
+      const views = ['view-lobby', 'view-setup', 'view-waiting', 'view-arena', 'view-round-summary', 'view-podium'];
+      views.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+      playSound('pop');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      playSound('pop');
+    }
+
+    function applyTheme(mode) {
+      const isDark = mode !== 'light';
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+
+      const btnDark = document.getElementById('btnThemeDark');
+      const btnLight = document.getElementById('btnThemeLight');
+      if (btnDark && btnLight) {
+        btnDark.className = `btn-tv rounded-xl text-xs font-bold ${isDark ? 'btn-royal' : 'btn-ghost'}`;
+        btnLight.className = `btn-tv rounded-xl text-xs font-bold ${!isDark ? 'btn-gold' : 'btn-ghost'}`;
+      }
+    }
+
+    function applyAccent(accent) {
+      const valid = ['gold', 'cyan', 'crimson', 'emerald'].includes(accent) ? accent : 'gold';
+      document.documentElement.setAttribute('data-accent', valid);
+      localStorage.setItem(STORAGE_KEYS.ACCENT, valid);
+
+      document.querySelectorAll('[data-accent-choice]').forEach(btn => {
+        const active = btn.getAttribute('data-accent-choice') === valid;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-white', active);
+        btn.classList.toggle('scale-105', active);
+      });
+    }
+
+    function updateSoundButtonUI() {
+      const btn = document.getElementById('btnToggleSound');
+      if (!btn) return;
+      btn.textContent = soundEnabled ? 'AKTIF' : 'BISU';
+      btn.className = `btn-tv px-4 rounded-xl text-xs font-bold ${soundEnabled ? 'btn-emerald' : 'btn-danger'}`;
+    }
+
+    /* =========================================================================
+       7. STORAGE: NAMA, SOAL KUSTOM, RIWAYAT & AKURASI
+       ========================================================================= */
+    function getMyName() {
+      const raw = document.getElementById('playerNameInput').value.trim();
+      const name = raw || 'Kontestan_' + Math.floor(10 + Math.random() * 89);
+      localStorage.setItem(STORAGE_KEYS.NAME, name);
+      return name;
+    }
+
+    function generateRandomCallsign() {
+      const prefixes = ['Kapten', 'Profesor', 'Juara', 'Kilat', 'Master', 'Bintang', 'Sang', 'Jagoan'];
+      const nouns = ['Cerdas', 'Petir', 'Kuis', 'Garuda', 'Logika', 'Buzzer', 'Genius', 'Podium'];
+      const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+      const n = nouns[Math.floor(Math.random() * nouns.length)];
+      const num = Math.floor(10 + Math.random() * 89);
+      const name = `${p}${n}${num}`.slice(0, 16);
+      document.getElementById('playerNameInput').value = name;
+      localStorage.setItem(STORAGE_KEYS.NAME, name);
+      playSound('pop');
+    }
+
+    function getCustomQuestions() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_Q) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomQuestions(list) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_Q, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    let editingCustomQId = null;
+
+    function renderCustomQList() {
+      const list = getCustomQuestions();
+      document.getElementById('customQCount').textContent = list.length;
+      const box = document.getElementById('customQList');
+      if (list.length === 0) {
+        box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Belum ada soal kustom. Tambahkan soal buatanmu di form atas!</div>`;
+        return;
+      }
+      box.innerHTML = list.map(item => `
+        <div class="p-3 rounded-xl bg-blue-950/60 border border-sky-400/20 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white leading-snug">${escapeHtml(item.q)}</div>
+            <div class="text-[11px] font-mono text-amber-400 mt-0.5">Jawaban: ${escapeHtml(item.a.join(' / '))}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-edit-cq="${item.id}" class="btn-tv min-h-[46px] px-3 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">✏️</button>
+            <button type="button" data-del-cq="${item.id}" class="btn-tv min-h-[46px] px-3 rounded-lg bg-rose-500/20 text-rose-400 text-xs font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function cancelEditCustomQ() {
+      editingCustomQId = null;
+      document.getElementById('customQText').value = '';
+      document.getElementById('customQAnswer').value = '';
+      document.getElementById('customQSubmitBtn').textContent = '+ TAMBAH';
+      document.getElementById('customQCancelEditBtn').classList.add('hidden');
+    }
+
+    function getMatchHistory() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveMatchToHistory() {
+      if (matchSavedFlag) return;
+      matchSavedFlag = true;
+
+      const history = getMatchHistory();
+      const myPlayer = gameState.players.find(p => p.id === myId) || gameState.players[0];
+      const myScore = myPlayer ? myPlayer.score : 0;
+      const myBuzz = myPlayer ? (myPlayer.buzzCount || 0) : 0;
+      const myCorrect = myPlayer ? (myPlayer.correctCount || 0) : 0;
+
+      let winnerName = '-';
+      let winnerScore = 0;
+      let iWon = false;
+
+      if (gameState.teamCount > 0 && gameState.mode !== 'local1hp') {
+        const teams = computeTeamStandings();
+        if (teams.length > 0) {
+          winnerName = teams[0].name;
+          winnerScore = teams[0].score;
+          iWon = myPlayer && myPlayer.team === teams[0].id;
+        }
+      } else {
+        const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
+        if (sorted.length > 0) {
+          winnerName = sorted[0].name;
+          winnerScore = sorted[0].score;
+          iWon = sorted[0].id === myId;
+        }
+      }
+
+      const modeNames = {
+        solo: 'Mode Solo',
+        ffa: 'Mabar Bebas',
+        team: `Mabar ${gameState.teamCount} Regu`,
+        local1hp: `1 HP Barengan (${gameState.players.length} Pemain)`
+      };
+
+      history.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+        mode: modeNames[gameState.mode] || 'Arena Kuis',
+        rounds: gameState.config.rounds,
+        winnerName,
+        winnerScore,
+        myScore,
+        myBuzz,
+        myCorrect,
+        iWon
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history.slice(0, 35)));
+      } catch (e) {}
+      updateLobbyStats();
+    }
+
+    function updateLobbyStats() {
+      const history = getMatchHistory();
+      const played = history.length;
+      const wins = history.filter(h => h.iWon).length;
+      const high = history.reduce((max, h) => Math.max(max, h.myScore || 0), 0);
+      const totalBuzz = history.reduce((sum, h) => sum + (h.myBuzz || 0), 0);
+      const totalCorrect = history.reduce((sum, h) => sum + (h.myCorrect || 0), 0);
+      const acc = totalBuzz > 0 ? Math.round((totalCorrect / totalBuzz) * 100) : 0;
+
+      document.getElementById('statTotalPlayed').textContent = played;
+      document.getElementById('statTotalWins').textContent = wins;
+      document.getElementById('statAccuracy').textContent = `${acc}%`;
+      document.getElementById('statHighScore').textContent = high;
+    }
+
+    function renderHistoryModal() {
+      const history = getMatchHistory();
+      const box = document.getElementById('historyListContainer');
+      if (history.length === 0) {
+        box.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Belum ada riwayat pertandingan. Mainkan satu pertandingan untuk mencatat skor & akurasi!</div>`;
+        return;
+      }
+      box.innerHTML = history.map(item => {
+        const acc = item.myBuzz > 0 ? Math.round((item.myCorrect / item.myBuzz) * 100) : 0;
+        return `
+          <div class="p-3 rounded-2xl bg-blue-950/60 border border-sky-400/20 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">${escapeHtml(item.mode)}</span>
+                <span class="text-[10px] text-slate-400">${escapeHtml(item.date)}</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-1 truncate">
+                🏆 Juara: <span class="text-amber-400">${escapeHtml(item.winnerName)}</span> (${item.winnerScore} poin)
+              </div>
+              <div class="text-[11px] text-slate-300">
+                Skor Kamu: <b>${item.myScore}</b> • Akurasi: <b>${acc}%</b> (${item.myCorrect || 0}/${item.myBuzz || 0})
+              </div>
+            </div>
+            <span class="text-lg shrink-0">${item.iWon ? '👑' : '🎖️'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       8. SETUP SCREEN UI
+       ========================================================================= */
+    function openSetupFor(intent) {
+      setupIntent = intent;
+      const titles = {
+        solo: 'Aturan Mode Solo',
+        ffa: 'Aturan Mabar Bebas (2–8 HP)',
+        team: 'Aturan Mabar Cerdas Cermat Tim',
+        local1hp: 'Aturan Mabar 1 HP Barengan (Offline)'
+      };
+      const badges = {
+        solo: 'LATIHAN SOLO',
+        ffa: 'MULTIPLAYER FFA',
+        team: 'MULTIPLAYER BEREGU',
+        local1hp: 'PASS & PLAY 1 LAYAR'
+      };
+      document.getElementById('setupTitle').textContent = titles[intent];
+      document.getElementById('setupModeBadge').textContent = badges[intent];
+
+      const needsGroupCount = intent === 'team' || intent === 'local1hp';
+      document.getElementById('setupTeamCountBox').classList.toggle('hidden', !needsGroupCount);
+      document.getElementById('setupTeamCountLabel').textContent = intent === 'local1hp'
+        ? 'Jumlah Pemain / Tombol Bel di Layar:'
+        : 'Jumlah Regu / Tim (Maks 8 Pemain):';
+
+      syncSetupButtonsUI();
+      renderCategorySelector();
+      switchView('view-setup');
+      playSound('pop');
+    }
+
+    function syncSetupButtonsUI() {
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        const key = btn.getAttribute('data-opt');
+        const val = Number(btn.getAttribute('data-val'));
+        const active = setupConfig[key] === val;
+        if (key === 'teamCount') {
+          btn.textContent = setupIntent === 'local1hp' ? `${val} Pemain` : `${val} Regu`;
+        }
+        btn.className = `btn-tv opt-btn rounded-xl border-2 text-xs font-display font-bold ${
+          active
+            ? 'border-amber-400 bg-amber-400/25 text-amber-500 dark:text-amber-300'
+            : 'border-slate-300 dark:border-blue-500/30 opacity-80'
+        }`;
+      });
+    }
+
+    function renderCategorySelector() {
+      const grid = document.getElementById('categoryGrid');
+      document.getElementById('selectedCatCount').textContent = setupConfig.selectedCategories.length;
+      grid.innerHTML = CATEGORY_META.map(cat => {
+        const selected = setupConfig.selectedCategories.includes(cat.id);
+        return `
+          <button
+            type="button"
+            data-toggle-cat="${cat.id}"
+            class="btn-tv px-3 rounded-xl border-2 text-left justify-start text-xs font-display font-bold ${
+              selected
+                ? 'border-amber-400 bg-amber-400/20 text-amber-500 dark:text-amber-300'
+                : 'border-slate-300 dark:border-blue-500/30 opacity-60'
+            }"
+          >
+            <span class="text-base shrink-0">${cat.icon}</span>
+            <span class="truncate">${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       9. FAST PEERJS WEBRTC MULTIPLAYER ENGINE (MULTI-STUN + HEARTBEAT + RETRY)
+       ========================================================================= */
+    function cleanupNetwork() {
+      clearAllTimers();
+      clearHeartbeat();
+      if (joinRetryTimer) {
+        clearTimeout(joinRetryTimer);
+        joinRetryTimer = null;
+      }
+      try {
+        if (hostConn) {
+          hostConn.close();
+          hostConn = null;
+        }
+        Object.values(clientConns).forEach(conn => {
+          try { conn.close(); } catch (e) {}
+        });
+        clientConns = {};
+        if (peer) {
+          peer.destroy();
+          peer = null;
+        }
+      } catch (e) {}
+      networkRole = 'solo';
+      roomCode = '';
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function createInitialPlayerObj(id, name, team = 0) {
+      const hasPower = setupConfig.powerUpsEnabled === 1;
+      return {
+        id,
+        name,
+        score: 0,
+        team,
+        buzzCount: 0,
+        correctCount: 0,
+        strikesInRound: 0,
+        hintCards: hasPower ? 1 : 0,
+        shieldCards: hasPower ? 1 : 0,
+        skipCards: hasPower ? 1 : 0,
+        shieldActive: false
+      };
+    }
+
+    function initHostRoom(retryAttempt = 0) {
+      cleanupNetwork();
+      networkRole = 'host';
+      roomCode = generateRoomCode();
+      const peerId = `CC-TV-${roomCode}`;
+      const myName = getMyName();
+
+      document.getElementById('displayRoomCode').textContent = roomCode;
+      document.getElementById('connectionStatusBadge').textContent = '⏳ Membuka sinyal P2P...';
+      document.getElementById('pingLatencyBadge').textContent = 'Host Ready';
+
+      peer = new Peer(peerId, PEER_CONFIG);
+
+      peer.on('open', (id) => {
+        myId = id;
+        document.getElementById('connectionStatusBadge').textContent = '● Ruang Aktif & Siap';
+        gameState = {
+          mode: setupIntent,
+          teamCount: setupIntent === 'team' ? setupConfig.teamCount : 0,
+          config: { ...setupConfig },
+          players: [createInitialPlayerObj(myId, myName, setupIntent === 'team' ? 1 : 0)],
+          currentRound: 1,
+          currentQuestionIdx: 0,
+          phase: 'waiting',
+          activeQuestion: null,
+          activeBuzzerPlayerId: null,
+          lockedPlayerIds: [],
+          questionTimeLeft: 20,
+          typingTimeLeft: setupConfig.typeTime,
+          revealInfo: null
+        };
+        renderWaitingRoom();
+        startHostHeartbeat();
+      });
+
+      peer.on('connection', (conn) => {
+        conn.on('open', () => {
+          if (gameState.players.length >= 8 || gameState.phase !== 'waiting') {
+            conn.send({ type: 'REJECT', reason: 'Ruang sudah penuh (maks 8 orang) atau pertandingan sudah dimulai.' });
+            setTimeout(() => conn.close(), 300);
+            return;
+          }
+          clientConns[conn.peer] = conn;
+          // Kirim state awal segera agar lobi klien tidak menunggu lama
+          try {
+            conn.send({ type: 'STATE_SYNC', state: gameState });
+          } catch (e) {}
+        });
+
+        conn.on('data', (msg) => {
+          handleMessageFromClient(conn.peer, conn, msg);
+        });
+
+        conn.on('close', () => {
+          delete clientConns[conn.peer];
+          gameState.players = gameState.players.filter(p => p.id !== conn.peer);
+          if (gameState.activeBuzzerPlayerId === conn.peer && gameState.phase === 'player_typing') {
+            gameState.phase = 'question_open';
+            gameState.activeBuzzerPlayerId = null;
+          }
+          broadcastState();
+        });
+      });
+
+      peer.on('error', (err) => {
+        if (err && err.type === 'unavailable-id' && retryAttempt < 3) {
+          initHostRoom(retryAttempt + 1);
+        } else {
+          document.getElementById('connectionStatusBadge').textContent = '⚠️ Gangguan Sinyal';
+          showToast('Sinyal WebRTC terhambat. Tekan tombol Reconnect.', 'error');
+        }
+      });
+
+      switchView('view-waiting');
+    }
+
+    function startHostHeartbeat() {
+      clearHeartbeat();
+      heartbeatInterval = setInterval(() => {
+        if (networkRole !== 'host') return;
+        const payload = { type: 'PING', ts: Date.now(), state: gameState };
+        Object.values(clientConns).forEach(conn => {
+          if (conn && conn.open) {
+            try { conn.send(payload); } catch (e) {}
+          }
+        });
+      }, 2500);
+    }
+
+    function joinHostRoom(rawCode, retryCount = 0) {
+      const code = rawCode.trim().toUpperCase();
+      if (code.length !== 5) {
+        showToast('Masukkan 5 huruf kode ruang yang valid!', 'warning');
+        return;
+      }
+
+      cleanupNetwork();
+      networkRole = 'client';
+      roomCode = code;
+      const myName = getMyName();
+
+      document.getElementById('displayRoomCode').textContent = code;
+      document.getElementById('connectionStatusBadge').textContent = '⏳ Menghubungkan cepat...';
+      document.getElementById('pingLatencyBadge').textContent = 'Ping: -- ms';
+      switchView('view-waiting');
+
+      // Gunakan ID klien unik dengan timestamp agar bebas bentrok signaling
+      const cleanClientId = `CC-USR-${Date.now().toString(36)}-${Math.floor(Math.random() * 999)}`;
+      peer = new Peer(cleanClientId, PEER_CONFIG);
+
+      let connectedSuccess = false;
+
+      // Auto-retry jika handshake melewati 5.5 detik
+      joinRetryTimer = setTimeout(() => {
+        if (!connectedSuccess && networkRole === 'client') {
+          if (retryCount < 1) {
+            showToast('Mempercepat jalur koneksi ke Host...', 'info');
+            joinHostRoom(code, retryCount + 1);
+          } else {
+            document.getElementById('connectionStatusBadge').textContent = '⚠️ Timeout - Tekan Reconnect';
+            showToast('Koneksi lambat. Pastikan kode benar atau tekan Reconnect.', 'warning');
+          }
+        }
+      }, 5500);
+
+      peer.on('open', (id) => {
+        myId = id;
+        const conn = peer.connect(`CC-TV-${code}`, {
+          reliable: true,
+          serialization: 'json'
+        });
+        hostConn = conn;
+
+        conn.on('open', () => {
+          connectedSuccess = true;
+          if (joinRetryTimer) {
+            clearTimeout(joinRetryTimer);
+            joinRetryTimer = null;
+          }
+          document.getElementById('connectionStatusBadge').textContent = '● Terhubung ke Host';
+          conn.send({ type: 'JOIN', name: myName });
+          showToast(`Berhasil terhubung ke ruang ${code}!`, 'success');
+        });
+
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'REJECT') {
+            showToast(msg.reason || 'Tidak dapat masuk ke ruang.', 'error');
+            cleanupNetwork();
+            switchView('view-lobby');
+          } else if (msg.type === 'PING') {
+            if (msg.ts) {
+              const rtt = Math.max(1, Date.now() - msg.ts);
+              const badge = document.getElementById('pingLatencyBadge');
+              if (badge) badge.textContent = `Ping: ${rtt} ms`;
+            }
+            if (msg.state && gameState.phase !== msg.state.phase) {
+              gameState = msg.state;
+              renderCurrentPhaseUI();
+            }
+          } else if (msg.type === 'STATE_SYNC') {
+            gameState = msg.state;
+            if (msg.sound) playSound(msg.sound);
+            if (msg.toast) showToast(msg.toast.text, msg.toast.variant);
+            renderCurrentPhaseUI();
+          }
+        });
+
+        conn.on('close', () => {
+          document.getElementById('connectionStatusBadge').textContent = '⚠️ Terputus dari Host';
+          showToast('Koneksi dengan Host terputus.', 'error');
+        });
+      });
+
+      peer.on('error', (err) => {
+        if (joinRetryTimer) {
+          clearTimeout(joinRetryTimer);
+          joinRetryTimer = null;
+        }
+        document.getElementById('connectionStatusBadge').textContent = '⚠️ Gagal Terhubung';
+        showToast('Ruang tidak ditemukan (' + (err.type || 'peer-error') + ').', 'error');
+      });
+    }
+
+    function handleMessageFromClient(senderId, conn, msg) {
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'JOIN') {
+        const exists = gameState.players.find(p => p.id === senderId);
+        if (!exists && gameState.players.length < 8) {
+          let assignedTeam = 0;
+          if (gameState.teamCount > 0) {
+            assignedTeam = (gameState.players.length % gameState.teamCount) + 1;
+          }
+          gameState.players.push(
+            createInitialPlayerObj(senderId, String(msg.name || 'Pemain').slice(0, 16), assignedTeam)
+          );
+        }
+        broadcastState('pop');
+      } else if (msg.type === 'SELECT_TEAM') {
+        if (gameState.phase !== 'waiting' || gameState.teamCount <= 0) return;
+        const p = gameState.players.find(pl => pl.id === senderId);
+        const targetTeam = Number(msg.team);
+        if (p && targetTeam >= 1 && targetTeam <= gameState.teamCount) {
+          p.team = targetTeam;
+          broadcastState('pop');
+        }
+      } else if (msg.type === 'BUZZ') {
+        processPlayerBuzz(senderId);
+      } else if (msg.type === 'SUBMIT_ANSWER') {
+        processPlayerAnswer(senderId, msg.answer);
+      } else if (msg.type === 'POWER_UP') {
+        processPowerUp(senderId, msg.kind);
+      } else if (msg.type === 'REACTION') {
+        const p = gameState.players.find(pl => pl.id === senderId);
+        if (p && msg.text) {
+          broadcastState(null, { text: `${p.name}: ${String(msg.text).slice(0, 20)}`, variant: 'info' });
+        }
+      }
+    }
+
+    function broadcastState(sound = null, toast = null) {
+      if (networkRole === 'host') {
+        const payload = { type: 'STATE_SYNC', state: gameState, sound, toast };
+        Object.values(clientConns).forEach(conn => {
+          if (conn && conn.open) {
+            try { conn.send(payload); } catch (e) {}
+          }
+        });
+      }
+      if (sound) playSound(sound);
+      if (toast) showToast(toast.text, toast.variant);
+      renderCurrentPhaseUI();
+    }
+
+    /* =========================================================================
+       10. WAITING ROOM & PEMBAGIAN TIM
+       ========================================================================= */
+    function renderWaitingRoom() {
+      const isHost = networkRole === 'host';
+      const isTeam = gameState.teamCount > 0;
+
+      document.getElementById('waitingModeLabel').textContent = isTeam
+        ? `MODE BEREGU (${gameState.teamCount} REGU)`
+        : 'MODE MABAR BEBAS (FFA)';
+      document.getElementById('waitingTeamControls').classList.toggle('hidden', !isTeam);
+      document.getElementById('waitingTeamCountText').textContent = gameState.teamCount;
+
+      document.getElementById('btnShuffleTeams').classList.toggle('hidden', !isHost);
+      document.getElementById('hostStartContainer').classList.toggle('hidden', !isHost);
+      document.getElementById('clientWaitNotice').classList.toggle('hidden', isHost);
+
+      if (isTeam) {
+        const teamBtns = document.getElementById('teamChoiceButtons');
+        const me = gameState.players.find(p => p.id === myId);
+        teamBtns.innerHTML = Array.from({ length: gameState.teamCount }, (_, idx) => {
+          const tStyle = TEAM_STYLES[idx];
+          const isMine = me && me.team === tStyle.id;
+          return `
+            <button
+              type="button"
+              data-pick-team="${tStyle.id}"
+              class="btn-tv rounded-xl border-2 text-xs font-display font-bold ${
+                isMine ? `${tStyle.badge} border-white shadow-lg` : `bg-blue-950/60 ${tStyle.border} text-white`
+              }"
+            >
+              ${tStyle.name}
+            </button>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('waitingPlayerCount').textContent = gameState.players.length;
+      const listEl = document.getElementById('waitingPlayersList');
+      listEl.innerHTML = gameState.players.map((p, idx) => {
+        const tStyle = p.team > 0 ? TEAM_STYLES[p.team - 1] : null;
+        return `
+          <div class="p-3 rounded-2xl bg-blue-950/75 border ${tStyle ? tStyle.border : 'border-sky-400/25'} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-300 font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              <span class="font-display font-bold text-xs sm:text-sm text-white truncate">
+                ${escapeHtml(p.name)} ${p.id === myId ? '(Kamu)' : ''}
+              </span>
+            </div>
+            ${tStyle ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${tStyle.badge} shrink-0">${tStyle.name}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function shuffleTeamsAuto() {
+      if (networkRole !== 'host' || gameState.teamCount <= 0) return;
+      const shuffled = [...gameState.players].sort(() => Math.random() - 0.5);
+      shuffled.forEach((p, idx) => {
+        p.team = (idx % gameState.teamCount) + 1;
+      });
+      broadcastState('pop', { text: '🔀 Anggota tim berhasil diacak merata!', variant: 'info' });
+    }
+
+    function selectMyTeam(teamNum) {
+      if (gameState.teamCount <= 0) return;
+      if (networkRole === 'host') {
+        const me = gameState.players.find(p => p.id === myId);
+        if (me) me.team = teamNum;
+        broadcastState('pop');
+      } else if (networkRole === 'client' && hostConn && hostConn.open) {
+        hostConn.send({ type: 'SELECT_TEAM', team: teamNum });
+      }
+    }
+
+    /* =========================================================================
+       11. CORE MATCH ENGINE (SOLO, HOST, & 1 HP BARENGAN)
+       ========================================================================= */
+    function buildShuffledQuestionPool() {
+      const selectedCats = setupConfig.selectedCategories.length > 0
+        ? setupConfig.selectedCategories
+        : CATEGORY_META.map(c => c.id);
+
+      const baseFiltered = QUESTION_BANK.filter(q => selectedCats.includes(q.cat));
+      const customQs = getCustomQuestions();
+      const combined = [...baseFiltered, ...customQs];
+
+      for (let i = combined.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [combined[i], combined[j]] = [combined[j], combined[i]];
+      }
+      return combined;
+    }
+
+    function startSoloMatch() {
+      cleanupNetwork();
+      networkRole = 'solo';
+      myId = 'local-player';
+      matchSavedFlag = false;
+
+      gameState = {
+        mode: 'solo',
+        teamCount: 0,
+        config: { ...setupConfig },
+        players: [createInitialPlayerObj(myId, getMyName(), 0)],
+        currentRound: 1,
+        currentQuestionIdx: 0,
+        phase: 'question_open',
+        activeQuestion: null,
+        activeBuzzerPlayerId: null,
+        lockedPlayerIds: [],
+        questionTimeLeft: 20,
+        typingTimeLeft: setupConfig.typeTime,
+        revealInfo: null
+      };
+
+      questionPool = buildShuffledQuestionPool();
+      startNextQuestionHost();
+    }
+
+    function startLocal1HPMatch() {
+      cleanupNetwork();
+      networkRole = 'local1hp';
+      const count = Math.min(4, Math.max(2, setupConfig.teamCount || 2));
+      myId = 'local-p1';
+      matchSavedFlag = false;
+
+      const localPlayers = Array.from({ length: count }, (_, idx) => {
+        const style = TEAM_STYLES[idx];
+        return createInitialPlayerObj(`local-p${idx + 1}`, `Pemain ${idx + 1} (${style.name})`, idx + 1);
+      });
+
+      gameState = {
+        mode: 'local1hp',
+        teamCount: count,
+        config: { ...setupConfig },
+        players: localPlayers,
+        currentRound: 1,
+        currentQuestionIdx: 0,
+        phase: 'question_open',
+        activeQuestion: null,
+        activeBuzzerPlayerId: null,
+        lockedPlayerIds: [],
+        questionTimeLeft: 20,
+        typingTimeLeft: setupConfig.typeTime,
+        revealInfo: null
+      };
+
+      questionPool = buildShuffledQuestionPool();
+      startNextQuestionHost();
+    }
+
+    function startHostMatch() {
+      if (networkRole !== 'host') return;
+      if (gameState.players.length < 2) {
+        showToast('Minimal 2 HP terhubung untuk mulai mabar!', 'warning');
+        return;
+      }
+      matchSavedFlag = false;
+      const hasPower = gameState.config.powerUpsEnabled === 1;
+      gameState.players.forEach(p => {
+        p.score = 0;
+        p.buzzCount = 0;
+        p.correctCount = 0;
+        p.strikesInRound = 0;
+        p.hintCards = hasPower ? 1 : 0;
+        p.shieldCards = hasPower ? 1 : 0;
+        p.skipCards = hasPower ? 1 : 0;
+        p.shieldActive = false;
+      });
+      gameState.currentRound = 1;
+      gameState.currentQuestionIdx = 0;
+      questionPool = buildShuffledQuestionPool();
+      startNextQuestionHost();
+    }
+
+    function calculateQuestionPoints(roundNum, qIndexZero) {
+      const baseMap = { 1: 100, 2: 200, 3: 300, 4: 400, 5: 500 };
+      const stepMap = { 1: 20, 2: 30, 3: 40, 4: 50, 5: 100 };
+      const base = baseMap[roundNum] || roundNum * 100;
+      const step = stepMap[roundNum] || 50;
+      const isBonusRound = roundNum === gameState.config.rounds && gameState.config.rounds >= 2;
+      const mult = isBonusRound ? 2 : 1;
+
+      const win = (base + qIndexZero * step) * mult;
+      const lose = Math.round(win * 0.5);
+      return { win, lose, isBonusRound };
+    }
+
+    function startNextQuestionHost() {
+      clearAllTimers();
+
+      if (gameState.currentQuestionIdx >= gameState.config.questionsPerRound) {
+        if (gameState.currentRound >= gameState.config.rounds) {
+          gameState.phase = 'podium';
+          broadcastState('correct');
+        } else {
+          gameState.phase = 'round_summary';
+          broadcastState('pop');
+        }
+        return;
+      }
+
+      if (questionPool.length === 0) {
+        questionPool = buildShuffledQuestionPool();
+      }
+      currentFullQuestion = questionPool.pop();
+      const pts = calculateQuestionPoints(gameState.currentRound, gameState.currentQuestionIdx);
+
+      gameState.phase = 'question_open';
+      gameState.lockedPlayerIds = [];
+      gameState.activeBuzzerPlayerId = null;
+      gameState.questionTimeLeft = 20;
+      gameState.typingTimeLeft = gameState.config.typeTime;
+      gameState.revealInfo = null;
+      buzzActionLock = false;
+      answerSubmitLock = false;
+
+      gameState.activeQuestion = {
+        cat: currentFullQuestion.cat,
+        q: currentFullQuestion.q,
+        hint: currentFullQuestion.hint || 'Jawab singkat & tepat',
+        letterClue: '',
+        pointsWin: pts.win,
+        pointsLose: pts.lose,
+        isBonusRound: pts.isBonusRound
+      };
+
+      broadcastState('pop');
+      startHostTickLoop();
+    }
+
+    function startHostTickLoop() {
+      clearAllTimers();
+      hostTickInterval = setInterval(() => {
+        if (gameState.phase === 'question_open') {
+          gameState.questionTimeLeft -= 1;
+          if (gameState.questionTimeLeft <= 5 && gameState.questionTimeLeft > 0) {
+            playSound('tick');
+          }
+          if (gameState.questionTimeLeft <= 0) {
+            revealQuestionAnswer(false, '⏰ Waktu soal habis! Tidak ada yang berhasil menjawab.');
+          } else {
+            broadcastState();
+          }
+        } else if (gameState.phase === 'player_typing') {
+          gameState.typingTimeLeft -= 1;
+          if (gameState.typingTimeLeft <= 4 && gameState.typingTimeLeft > 0) {
+            playSound('tick');
+          }
+          if (gameState.typingTimeLeft <= 0) {
+            handleFailedAttempt(gameState.activeBuzzerPlayerId, '⌛ Waktu mengetik habis!');
+          } else {
+            broadcastState();
+          }
+        }
+      }, 1000);
+    }
+
+    function pressBuzzer(overridePlayerId = null) {
+      initAudio();
+      if (buzzActionLock) return;
+      if (gameState.phase !== 'question_open') return;
+
+      const targetId = overridePlayerId || myId;
+      if (gameState.lockedPlayerIds.includes(targetId)) return;
+
+      const player = gameState.players.find(p => p.id === targetId);
+      const strikeLimit = gameState.config.strikeLimit || 0;
+      if (strikeLimit > 0 && player && (player.strikesInRound || 0) >= strikeLimit) return;
+
+      buzzActionLock = true;
+      setTimeout(() => { buzzActionLock = false; }, 320);
+
+      if (networkRole === 'solo' || networkRole === 'host' || networkRole === 'local1hp') {
+        processPlayerBuzz(targetId);
+      } else if (networkRole === 'client' && hostConn && hostConn.open) {
+        document.getElementById('mainBuzzerBtn').disabled = true;
+        hostConn.send({ type: 'BUZZ' });
+      }
+    }
+
+    function processPlayerBuzz(playerId) {
+      if (gameState.phase !== 'question_open') return;
+      if (gameState.lockedPlayerIds.includes(playerId)) return;
+
+      const player = gameState.players.find(p => p.id === playerId);
+      if (!player) return;
+
+      const strikeLimit = gameState.config.strikeLimit || 0;
+      if (strikeLimit > 0 && (player.strikesInRound || 0) >= strikeLimit) return;
+
+      player.buzzCount = (player.buzzCount || 0) + 1;
+      gameState.phase = 'player_typing';
+      gameState.activeBuzzerPlayerId = playerId;
+      gameState.typingTimeLeft = gameState.config.typeTime;
+
+      broadcastState('buzz');
+    }
+
+    /* =========================================================================
+       12. KARTU BANTUAN (POWER-UPS) & REAKSI CEPAT
+       ========================================================================= */
+    function triggerPowerUp(kind) {
+      initAudio();
+      if (gameState.phase !== 'question_open' && !(kind === 'shield' && gameState.phase === 'player_typing')) {
+        return;
+      }
+      if (networkRole === 'solo' || networkRole === 'host' || networkRole === 'local1hp') {
+        processPowerUp(myId, kind);
+      } else if (networkRole === 'client' && hostConn && hostConn.open) {
+        hostConn.send({ type: 'POWER_UP', kind });
+      }
+    }
+
+    function processPowerUp(playerId, kind) {
+      const player = gameState.players.find(p => p.id === playerId);
+      if (!player) return;
+
+      if (kind === 'hint') {
+        if (gameState.phase !== 'question_open' || (player.hintCards || 0) <= 0 || !currentFullQuestion) return;
+        player.hintCards -= 1;
+        const ans = currentFullQuestion.a[0].toUpperCase();
+        const first = ans[0] || '?';
+        const last = ans[ans.length - 1] || '?';
+        gameState.activeQuestion.letterClue = `Huruf: ${first} ... ${last} (${ans.length} karakter)`;
+        broadcastState('pop', { text: `🔍 ${player.name} membuka Petunjuk Huruf!`, variant: 'info' });
+      } else if (kind === 'shield') {
+        if ((player.shieldCards || 0) <= 0 || player.shieldActive) return;
+        player.shieldCards -= 1;
+        player.shieldActive = true;
+        broadcastState('pop', { text: `🛡️ ${player.name} mengaktifkan Tameng Anti-Minus!`, variant: 'success' });
+      } else if (kind === 'skip') {
+        if (gameState.phase !== 'question_open' || (player.skipCards || 0) <= 0) return;
+        player.skipCards -= 1;
+        showToast(`🃏 ${player.name} menggunakan Kartu Lempar Soal!`, 'info');
+        startNextQuestionHost();
+      }
+    }
+
+    function sendLiveReaction(text) {
+      playSound('pop');
+      if (networkRole === 'client' && hostConn && hostConn.open) {
+        hostConn.send({ type: 'REACTION', text });
+      } else {
+        const me = gameState.players.find(p => p.id === myId) || gameState.players[0];
+        broadcastState(null, { text: `${me ? me.name : 'Pemain'}: ${text}`, variant: 'info' });
+      }
+    }
+
+    /* =========================================================================
+       13. SUBMIT JAWABAN, PENALTI & LEMPAR SOAL
+       ========================================================================= */
+    function submitTypedAnswer(e) {
+      if (e) e.preventDefault();
+      if (answerSubmitLock) return;
+      if (gameState.phase !== 'player_typing') return;
+
+      const isMyTurn = networkRole === 'local1hp' || gameState.activeBuzzerPlayerId === myId;
+      if (!isMyTurn) return;
+
+      const inputEl = document.getElementById('answerInputField');
+      const typed = inputEl.value.trim();
+      if (!typed) {
+        inputEl.classList.add('animate-shake');
+        setTimeout(() => inputEl.classList.remove('animate-shake'), 380);
+        return;
+      }
+
+      answerSubmitLock = true;
+      setTimeout(() => { answerSubmitLock = false; }, 380);
+
+      const responderId = gameState.activeBuzzerPlayerId;
+      if (networkRole === 'solo' || networkRole === 'host' || networkRole === 'local1hp') {
+        processPlayerAnswer(responderId, typed);
+      } else if (networkRole === 'client' && hostConn && hostConn.open) {
+        hostConn.send({ type: 'SUBMIT_ANSWER', answer: typed });
+      }
+    }
+
+    function processPlayerAnswer(playerId, typedAnswer) {
+      if (gameState.phase !== 'player_typing' || gameState.activeBuzzerPlayerId !== playerId) return;
+      const player = gameState.players.find(p => p.id === playerId);
+      if (!player || !currentFullQuestion) return;
+
+      const correct = isAnswerMatch(typedAnswer, currentFullQuestion.a);
+      if (correct) {
+        const speedBonus = Math.max(0, gameState.typingTimeLeft * 5);
+        const totalGain = gameState.activeQuestion.pointsWin + speedBonus;
+        player.score += totalGain;
+        player.correctCount = (player.correctCount || 0) + 1;
+        player.shieldActive = false;
+
+        revealQuestionAnswer(
+          true,
+          `🎉 ${player.name} menjawab "${typedAnswer}" dengan TEPAT! (+${totalGain} poin)`
+        );
+      } else {
+        handleFailedAttempt(playerId, `❌ Jawaban "${typedAnswer}" kurang tepat!`);
+      }
+    }
+
+    function handleFailedAttempt(playerId, reasonPrefix) {
+      const player = gameState.players.find(p => p.id === playerId);
+      let penalty = gameState.activeQuestion.pointsLose;
+      let shieldSaved = false;
+
+      if (player) {
+        if (player.shieldActive) {
+          player.shieldActive = false;
+          penalty = 0;
+          shieldSaved = true;
+        } else {
+          player.score -= penalty;
+        }
+        player.strikesInRound = (player.strikesInRound || 0) + 1;
+      }
+
+      const strikeLimit = gameState.config.strikeLimit || 0;
+      const hitStrikeLimit = strikeLimit > 0 && player && player.strikesInRound >= strikeLimit;
+
+      if (!gameState.lockedPlayerIds.includes(playerId)) {
+        gameState.lockedPlayerIds.push(playerId);
+      }
+      if (gameState.teamCount > 0 && gameState.mode !== 'local1hp' && player && player.team > 0) {
+        gameState.players.forEach(p => {
+          if (p.team === player.team && !gameState.lockedPlayerIds.includes(p.id)) {
+            gameState.lockedPlayerIds.push(p.id);
+          }
+        });
+      }
+
+      const eligibleRemaining = gameState.players.filter(p => {
+        const locked = gameState.lockedPlayerIds.includes(p.id);
+        const struckOut = strikeLimit > 0 && (p.strikesInRound || 0) >= strikeLimit;
+        return !locked && !struckOut;
+      });
+
+      const penaltyNote = shieldSaved ? '🛡️ Tameng melindungi poin!' : `-${penalty} poin!`;
+      const extraNote = hitStrikeLimit ? ' (Batas salah ronde tercapai!)' : '';
+
+      if (eligibleRemaining.length > 0 && gameState.questionTimeLeft > 2) {
+        gameState.phase = 'question_open';
+        gameState.activeBuzzerPlayerId = null;
+        broadcastState('wrong', {
+          text: `${reasonPrefix} ${player ? player.name : ''} ${penaltyNote}${extraNote} Soal dilempar!`,
+          variant: 'error'
+        });
+      } else {
+        revealQuestionAnswer(
+          false,
+          `${reasonPrefix} ${player ? player.name : ''} ${penaltyNote}${extraNote}`
+        );
+      }
+    }
+
+    function revealQuestionAnswer(wasCorrect, detailMsg) {
+      clearAllTimers();
+      gameState.phase = 'reveal';
+      gameState.activeBuzzerPlayerId = null;
+      gameState.revealInfo = {
+        wasCorrect,
+        detail: detailMsg,
+        correctAnswer: currentFullQuestion ? currentFullQuestion.a[0].toUpperCase() : '-'
+      };
+
+      broadcastState(wasCorrect ? 'correct' : 'wrong');
+
+      nextStepTimeout = setTimeout(() => {
+        gameState.currentQuestionIdx += 1;
+        startNextQuestionHost();
+      }, 2700);
+    }
+
+    function proceedToNextRound() {
+      if (networkRole !== 'solo' && networkRole !== 'host' && networkRole !== 'local1hp') return;
+      gameState.currentRound += 1;
+      gameState.currentQuestionIdx = 0;
+      gameState.players.forEach(p => {
+        p.strikesInRound = 0;
+      });
+      startNextQuestionHost();
+    }
+
+    /* =========================================================================
+       14. RENDERING ARENA, MEJA PODIUM, REKAP RONDE & PODIUM JUARA
+       ========================================================================= */
+    function computeTeamStandings() {
+      const map = {};
+      for (let t = 1; t <= gameState.teamCount; t++) {
+        const style = TEAM_STYLES[t - 1];
+        map[t] = { id: t, name: style.name, style, score: 0, members: [] };
+      }
+      gameState.players.forEach(p => {
+        if (p.team > 0 && map[p.team]) {
+          map[p.team].score += p.score;
+          map[p.team].members.push(p.name);
+        }
+      });
+      return Object.values(map).sort((a, b) => b.score - a.score);
+    }
+
+    function renderCurrentPhaseUI() {
+      if (gameState.phase === 'waiting') {
+        switchView('view-waiting');
+        renderWaitingRoom();
+        return;
+      }
+      if (gameState.phase === 'round_summary') {
+        switchView('view-round-summary');
+        renderRoundSummary();
+        return;
+      }
+      if (gameState.phase === 'podium') {
+        switchView('view-podium');
+        renderPodium();
+        saveMatchToHistory();
+        return;
+      }
+      switchView('view-arena');
+      renderActiveArena();
+    }
+
+    function renderActiveArena() {
+      const q = gameState.activeQuestion;
+      if (!q) return;
+
+      document.getElementById('hudRoundBadge').textContent =
+        `RONDE ${gameState.currentRound} / ${gameState.config.rounds}${q.isBonusRound ? ' • 🔥 2X POIN' : ''}`;
+      document.getElementById('hudQuestionCounter').textContent =
+        `Pertanyaan ${gameState.currentQuestionIdx + 1} dari ${gameState.config.questionsPerRound}`;
+      document.getElementById('hudQuestionTimer').textContent = `${Math.max(0, gameState.questionTimeLeft)}s`;
+
+      const catObj = CATEGORY_META.find(c => c.id === q.cat);
+      document.getElementById('questionCatBadge').textContent = catObj ? `${catObj.icon} ${catObj.label}` : q.cat;
+      document.getElementById('questionPointsBadge').textContent = `+${q.pointsWin} / -${q.pointsLose} POIN`;
+      document.getElementById('questionPromptText').textContent = q.q;
+      document.getElementById('questionHintBar').textContent = q.letterClue
+        ? `💡 ${q.hint} • 🔍 ${q.letterClue}`
+        : `💡 Petunjuk: ${q.hint}`;
+
+      // Render Meja Podium Kontestan dengan Lampu Indikator Status
+      const board = document.getElementById('arenaScoreboard');
+      if (gameState.teamCount > 0 && gameState.mode !== 'local1hp') {
+        const teams = computeTeamStandings();
+        board.innerHTML = teams.map(t => {
+          const activeBuzzPlayer = gameState.players.find(p => p.id === gameState.activeBuzzerPlayerId);
+          const isBuzzingTeam = activeBuzzPlayer && activeBuzzPlayer.team === t.id;
+          const isLockedTeam = gameState.players.some(p => p.team === t.id && gameState.lockedPlayerIds.includes(p.id));
+          const lampColor = isBuzzingTeam
+            ? 'bg-amber-400 shadow-[0_0_10px_#fbbf24]'
+            : isLockedTeam
+            ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'
+            : 'bg-emerald-400 shadow-[0_0_8px_#34d399]';
+
+          return `
+            <div class="stage-panel rounded-2xl p-2.5 border-2 ${isBuzzingTeam ? 'border-amber-400 bg-amber-500/20' : t.style.border}">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full ${lampColor}"></span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${t.style.badge}">${t.name}</span>
+                </div>
+                <span class="font-mono font-extrabold text-sm sm:text-base text-amber-400">${t.score}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 truncate mt-1">
+                ${escapeHtml(t.members.join(', ') || 'Kosong')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        board.innerHTML = gameState.players.map(p => {
+          const isBuzzing = gameState.activeBuzzerPlayerId === p.id;
+          const isLocked = gameState.lockedPlayerIds.includes(p.id);
+          const lampColor = isBuzzing
+            ? 'bg-amber-400 shadow-[0_0_10px_#fbbf24]'
+            : isLocked
+            ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'
+            : 'bg-emerald-400 shadow-[0_0_8px_#34d399]';
+
+          return `
+            <div class="stage-panel rounded-2xl p-2.5 border-2 ${
+              isBuzzing
+                ? 'border-amber-400 bg-amber-500/20'
+                : isLocked
+                ? 'border-rose-500/45 opacity-65'
+                : p.id === myId
+                ? 'border-sky-400'
+                : 'border-blue-500/25'
+            }">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0 ${lampColor}"></span>
+                  <span class="text-xs font-display font-bold truncate">
+                    ${p.shieldActive ? '🛡️' : ''}${escapeHtml(p.name)}
+                  </span>
+                </div>
+                <span class="font-mono font-extrabold text-sm text-amber-400 shrink-0">${p.score}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Bar Kartu Bantuan & Reaksi Cepat
+      const me = gameState.players.find(p => p.id === myId) || gameState.players[0];
+      const powerBox = document.getElementById('powerUpButtonsBox');
+      const hasPower = gameState.config.powerUpsEnabled === 1 && networkRole !== 'local1hp';
+      powerBox.classList.toggle('hidden', !hasPower);
+
+      if (hasPower && me) {
+        const btnHint = document.getElementById('btnPowerHint');
+        const btnShield = document.getElementById('btnPowerShield');
+        const btnSkip = document.getElementById('btnPowerSkip');
+
+        document.getElementById('lblPowerHint').textContent = `Huruf (${me.hintCards || 0})`;
+        document.getElementById('lblPowerShield').textContent = me.shieldActive ? 'Tameng Aktif' : `Tameng (${me.shieldCards || 0})`;
+        document.getElementById('lblPowerSkip').textContent = `Lempar (${me.skipCards || 0})`;
+
+        btnHint.disabled = gameState.phase !== 'question_open' || (me.hintCards || 0) <= 0 || Boolean(q.letterClue);
+        btnShield.disabled = (me.shieldCards || 0) <= 0 || me.shieldActive || (gameState.phase !== 'question_open' && gameState.phase !== 'player_typing');
+        btnSkip.disabled = gameState.phase !== 'question_open' || (me.skipCards || 0) <= 0;
+      }
+
+      // Toggle Kontrol Bawah
+      const sBuzzer = document.getElementById('state-buzzer');
+      const sLocalBuzzers = document.getElementById('state-local-buzzers');
+      const sTyping = document.getElementById('state-typing');
+      const sLocked = document.getElementById('state-locked');
+      const sReveal = document.getElementById('state-reveal');
+
+      sBuzzer.classList.add('hidden');
+      sLocalBuzzers.classList.add('hidden');
+      sTyping.classList.add('hidden');
+      sLocked.classList.add('hidden');
+      sReveal.classList.add('hidden');
+
+      if (gameState.phase === 'question_open') {
+        if (networkRole === 'local1hp') {
+          sLocalBuzzers.classList.remove('hidden');
+          const strikeLimit = gameState.config.strikeLimit || 0;
+          sLocalBuzzers.innerHTML = gameState.players.map((p, idx) => {
+            const style = TEAM_STYLES[idx];
+            const locked = gameState.lockedPlayerIds.includes(p.id) || (strikeLimit > 0 && (p.strikesInRound || 0) >= strikeLimit);
+            return `
+              <button
+                type="button"
+                data-local-buzz="${p.id}"
+                ${locked ? 'disabled' : ''}
+                class="btn-tv min-h-[76px] rounded-2xl bg-gradient-to-b ${style.btnBg} text-white flex-col p-3 shadow-lg border-2 border-white/30"
+              >
+                <span class="text-xl">🔔</span>
+                <span class="font-show font-bold text-sm truncate max-w-full">${escapeHtml(p.name)}</span>
+                <span class="text-[10px] font-bold uppercase opacity-90">${locked ? 'TERKUNCI' : 'TEKAN BEL'}</span>
+              </button>
+            `;
+          }).join('');
+        } else {
+          const amILocked = gameState.lockedPlayerIds.includes(myId);
+          const strikeLimit = gameState.config.strikeLimit || 0;
+          const hitStrike = strikeLimit > 0 && me && (me.strikesInRound || 0) >= strikeLimit;
+
+          if (amILocked || hitStrike) {
+            sLocked.classList.remove('hidden');
+            document.getElementById('lockedIcon').textContent = hitStrike ? '🚫' : '🔒';
+            document.getElementById('lockedTitle').textContent = hitStrike
+              ? `Batas Salah Ronde Tercapai (${me.strikesInRound}/${strikeLimit})`
+              : 'Meja Kamu Terkunci di Soal Ini';
+            document.getElementById('lockedSubtitle').textContent = 'Menunggu kontestan/regu lain berebut bel...';
+          } else {
+            sBuzzer.classList.remove('hidden');
+            document.getElementById('mainBuzzerBtn').disabled = false;
+            document.getElementById('buzzerStatusHint').textContent = q.isBonusRound
+              ? '🔥 BABAK BONUS REBUTAN GANDA (2X POIN)! TEKAN BEL!'
+              : gameState.lockedPlayerIds.length > 0
+              ? '⚡ SOAL LEMPARAN! TEKAN BEL SEKARANG!'
+              : '⚡ REBUT BEL SECEPATNYA JIKA TAHU JAWABANNYA!';
+          }
+        }
+      } else if (gameState.phase === 'player_typing') {
+        const responder = gameState.players.find(p => p.id === gameState.activeBuzzerPlayerId);
+        const isMyTurn = networkRole === 'local1hp' || gameState.activeBuzzerPlayerId === myId;
+
+        if (isMyTurn) {
+          sTyping.classList.remove('hidden');
+          document.getElementById('typingTurnLabel').innerHTML = `<span>🎙️</span> GILIRAN ${escapeHtml(responder ? responder.name : 'KAMU')} MENJAWAB!`;
+          document.getElementById('typingCountdownBadge').textContent = `${Math.max(0, gameState.typingTimeLeft)}s`;
+          const inputEl = document.getElementById('answerInputField');
+          if (document.activeElement !== inputEl) {
+            inputEl.value = '';
+            setTimeout(() => {
+              inputEl.focus();
+              inputEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }, 50);
+          }
+        } else {
+          sLocked.classList.remove('hidden');
+          document.getElementById('lockedIcon').textContent = '🎙️';
+          document.getElementById('lockedTitle').textContent = `${responder ? responder.name : 'Kontestan'} Menekan Bel!`;
+          document.getElementById('lockedSubtitle').textContent = `Sedang mengetik jawaban (${Math.max(0, gameState.typingTimeLeft)}s)...`;
+        }
+      } else if (gameState.phase === 'reveal' && gameState.revealInfo) {
+        sReveal.classList.remove('hidden');
+        const badge = document.getElementById('revealStatusBadge');
+        badge.textContent = gameState.revealInfo.wasCorrect ? '✅ JAWABAN TEPAT!' : '📢 PEMBAHASAN SOAL';
+        badge.className = `inline-block text-xs font-display font-extrabold uppercase px-3 py-1 rounded-full ${
+          gameState.revealInfo.wasCorrect ? 'bg-emerald-400/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
+        }`;
+        document.getElementById('revealDetailText').textContent = gameState.revealInfo.detail;
+        document.getElementById('revealCorrectAnswer').textContent = gameState.revealInfo.correctAnswer;
+      }
+    }
+
+    function renderRoundSummary() {
+      document.getElementById('roundSummaryTitle').textContent = `Akhir Ronde ${gameState.currentRound}`;
+      const isController = networkRole === 'solo' || networkRole === 'host' || networkRole === 'local1hp';
+      document.getElementById('hostNextRoundBox').classList.toggle('hidden', !isController);
+      document.getElementById('clientNextRoundNotice').classList.toggle('hidden', isController);
+
+      const container = document.getElementById('roundSummaryStandings');
+      if (gameState.teamCount > 0 && gameState.mode !== 'local1hp') {
+        const teams = computeTeamStandings();
+        container.innerHTML = teams.map((t, idx) => `
+          <div class="p-3 rounded-2xl bg-blue-950/75 border ${t.style.border} flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="font-show font-bold text-base text-amber-400">#${idx + 1}</span>
+              <div>
+                <div class="font-display font-bold text-sm text-white">${t.name}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(t.members.join(', '))}</div>
+              </div>
+            </div>
+            <div class="font-mono font-extrabold text-lg text-amber-400">${t.score}</div>
+          </div>
+        `).join('');
+      } else {
+        const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
+        container.innerHTML = sorted.map((p, idx) => `
+          <div class="p-3 rounded-2xl bg-blue-950/75 border border-sky-400/25 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="font-show font-bold text-base text-amber-400">#${idx + 1}</span>
+              <span class="font-display font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+            </div>
+            <div class="font-mono font-extrabold text-lg text-amber-400">${p.score}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderPodium() {
+      const container = document.getElementById('podiumStandingsList');
+      const medals = ['🥇', '🥈', '🥉'];
+
+      if (gameState.teamCount > 0 && gameState.mode !== 'local1hp') {
+        const teams = computeTeamStandings();
+        const top = teams[0];
+        document.getElementById('podiumWinnerHeadline').textContent = top ? `${top.name} JUARA!` : 'PERTANDINGAN SELESAI';
+        container.innerHTML = teams.map((t, idx) => `
+          <div class="p-3.5 rounded-2xl bg-blue-950/85 border-2 ${idx === 0 ? 'border-amber-400' : t.style.border} flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">${medals[idx] || `#${idx + 1}`}</span>
+              <div>
+                <div class="font-show font-bold text-base text-white">${t.name}</div>
+                <div class="text-[11px] text-slate-300">${escapeHtml(t.members.join(', '))}</div>
+              </div>
+            </div>
+            <div class="font-mono font-extrabold text-xl text-amber-400">${t.score}</div>
+          </div>
+        `).join('');
+      } else {
+        const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
+        const top = sorted[0];
+        document.getElementById('podiumWinnerHeadline').textContent = top ? `${top.name} JUARA!` : 'PERTANDINGAN SELESAI';
+        container.innerHTML = sorted.map((p, idx) => `
+          <div class="p-3.5 rounded-2xl bg-blue-950/85 border-2 ${idx === 0 ? 'border-amber-400' : 'border-sky-400/25'} flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">${medals[idx] || `#${idx + 1}`}</span>
+              <div>
+                <div class="font-show font-bold text-base text-white">${escapeHtml(p.name)}</div>
+                <div class="text-[11px] text-slate-300">Benar: ${p.correctCount || 0} • Bel: ${p.buzzCount || 0}</div>
+              </div>
+            </div>
+            <div class="font-mono font-extrabold text-xl text-amber-400">${p.score}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* =========================================================================
+       15. EVENT BINDING & URL AUTO-INVITE (?room=XXXXX)
+       ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedName = localStorage.getItem(STORAGE_KEYS.NAME);
+      if (savedName) document.getElementById('playerNameInput').value = savedName;
+
+      applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark');
+      applyAccent(localStorage.getItem(STORAGE_KEYS.ACCENT) || 'gold');
+      updateSoundButtonUI();
+      updateLobbyStats();
+
+      // Cek Parameter URL Undangan (?room=XXXXX)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlRoom = params.get('room');
+        if (urlRoom && urlRoom.trim().length === 5) {
+          const cleanCode = urlRoom.trim().toUpperCase();
+          document.getElementById('joinCodeInput').value = cleanCode;
+          showToast(`Kode undangan ruang ${cleanCode} terdeteksi!`, 'info');
+        }
+      } catch (e) {}
+
+      // Header & Modals
+      document.getElementById('btnHeaderBrand').addEventListener('click', () => {
+        cleanupNetwork();
+        switchView('view-lobby');
+        playSound('pop');
+      });
+
+      document.getElementById('btnOpenSettings').addEventListener('click', () => openModal('modal-settings'));
+      document.getElementById('btnOpenCustomQ').addEventListener('click', () => {
+        cancelEditCustomQ();
+        renderCustomQList();
+        openModal('modal-custom-q');
+      });
+      document.getElementById('btnOpenHistory').addEventListener('click', () => {
+        renderHistoryModal();
+        openModal('modal-history');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      // Theme & Sound
+      document.getElementById('btnThemeDark').addEventListener('click', () => { applyTheme('dark'); playSound('pop'); });
+      document.getElementById('btnThemeLight').addEventListener('click', () => { applyTheme('light'); playSound('pop'); });
+      document.querySelectorAll('[data-accent-choice]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyAccent(btn.getAttribute('data-accent-choice'));
+          playSound('pop');
+        });
+      });
+      document.getElementById('btnToggleSound').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem(STORAGE_KEYS.SOUND, String(soundEnabled));
+        updateSoundButtonUI();
+        if (soundEnabled) playSound('correct');
+      });
+
+      // Lobby Modes & Join
+      document.getElementById('btnRandomName').addEventListener('click', generateRandomCallsign);
+      document.getElementById('btnModeSolo').addEventListener('click', () => openSetupFor('solo'));
+      document.getElementById('btnModeFFA').addEventListener('click', () => openSetupFor('ffa'));
+      document.getElementById('btnModeTeam').addEventListener('click', () => openSetupFor('team'));
+      document.getElementById('btnModeLocal1HP').addEventListener('click', () => openSetupFor('local1hp'));
+      document.getElementById('btnJoinRoom').addEventListener('click', () => {
+        joinHostRoom(document.getElementById('joinCodeInput').value);
+      });
+
+      // Setup Screen
+      document.getElementById('btnBackFromSetup').addEventListener('click', () => {
+        switchView('view-lobby');
+        playSound('pop');
+      });
+
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-opt');
+          const val = Number(btn.getAttribute('data-val'));
+          setupConfig[key] = val;
+          syncSetupButtonsUI();
+          playSound('pop');
+        });
+      });
+
+      document.getElementById('categoryGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-cat]');
+        if (!btn) return;
+        const catId = btn.getAttribute('data-toggle-cat');
+        const idx = setupConfig.selectedCategories.indexOf(catId);
+        if (idx === -1) {
+          setupConfig.selectedCategories.push(catId);
+        } else if (setupConfig.selectedCategories.length > 1) {
+          setupConfig.selectedCategories.splice(idx, 1);
+        } else {
+          showToast('Minimal pilih 1 kategori soal!', 'warning');
+          return;
+        }
+        renderCategorySelector();
+        playSound('pop');
+      });
+
+      document.getElementById('btnCatSelectAll').addEventListener('click', () => {
+        setupConfig.selectedCategories = CATEGORY_META.map(c => c.id);
+        renderCategorySelector();
+        playSound('pop');
+      });
+
+      document.getElementById('btnCatClearAll').addEventListener('click', () => {
+        setupConfig.selectedCategories = ['UMUM'];
+        renderCategorySelector();
+        playSound('pop');
+      });
+
+      document.getElementById('btnConfirmSetup').addEventListener('click', () => {
+        if (setupIntent === 'solo') {
+          startSoloMatch();
+        } else if (setupIntent === 'local1hp') {
+          startLocal1HPMatch();
+        } else {
+          initHostRoom();
+        }
+      });
+
+      // Waiting Room
+      document.getElementById('btnReconnectRoom').addEventListener('click', () => {
+        playSound('pop');
+        if (networkRole === 'host') {
+          showToast('Membuat ulang sinyal ruang Host...', 'info');
+          initHostRoom();
+        } else if (networkRole === 'client' && roomCode) {
+          showToast('Menghubungkan ulang ke Host...', 'info');
+          joinHostRoom(roomCode);
+        }
+      });
+
+      document.getElementById('btnLeaveWaiting').addEventListener('click', () => {
+        cleanupNetwork();
+        switchView('view-lobby');
+        playSound('pop');
+      });
+
+      document.getElementById('btnCopyRoomCode').addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = roomCode;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Kode ruang ${roomCode} berhasil disalin!`, 'success');
+        } catch (e) {
+          showToast(`Kode ruang: ${roomCode}`, 'info');
+        }
+        document.body.removeChild(temp);
+        playSound('pop');
+      });
+
+      document.getElementById('btnCopyInviteLink').addEventListener('click', () => {
+        let inviteUrl = roomCode;
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('room', roomCode);
+          inviteUrl = url.toString();
+        } catch (e) {
+          inviteUrl = `Kode Ruang Cerdas Cermat: ${roomCode}`;
+        }
+        const temp = document.createElement('textarea');
+        temp.value = inviteUrl;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Link undangan ruang mabar berhasil disalin!', 'success');
+        } catch (e) {
+          showToast(`Bagikan kode: ${roomCode}`, 'info');
+        }
+        document.body.removeChild(temp);
+        playSound('pop');
+      });
+
+      document.getElementById('btnShuffleTeams').addEventListener('click', shuffleTeamsAuto);
+      document.getElementById('teamChoiceButtons').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-team]');
+        if (!btn) return;
+        selectMyTeam(Number(btn.getAttribute('data-pick-team')));
+      });
+      document.getElementById('btnHostStartMatch').addEventListener('click', startHostMatch);
+
+      // Arena Controls
+      document.getElementById('mainBuzzerBtn').addEventListener('click', () => pressBuzzer());
+      document.getElementById('state-local-buzzers').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-local-buzz]');
+        if (!btn || btn.disabled) return;
+        pressBuzzer(btn.getAttribute('data-local-buzz'));
+      });
+
+      document.getElementById('btnPowerHint').addEventListener('click', () => triggerPowerUp('hint'));
+      document.getElementById('btnPowerShield').addEventListener('click', () => triggerPowerUp('shield'));
+      document.getElementById('btnPowerSkip').addEventListener('click', () => triggerPowerUp('skip'));
+
+      document.getElementById('liveReactionsBox').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-react]');
+        if (!btn) return;
+        sendLiveReaction(btn.getAttribute('data-react'));
+      });
+
+      document.getElementById('answerForm').addEventListener('submit', submitTypedAnswer);
+      document.getElementById('btnQuitArena').addEventListener('click', () => {
+        cleanupNetwork();
+        switchView('view-lobby');
+        playSound('pop');
+      });
+
+      // Round Summary & Podium
+      document.getElementById('btnProceedNextRound').addEventListener('click', proceedToNextRound);
+      document.getElementById('btnPlayAgain').addEventListener('click', () => {
+        if (networkRole === 'solo') {
+          startSoloMatch();
+        } else if (networkRole === 'local1hp') {
+          startLocal1HPMatch();
+        } else if (networkRole === 'host') {
+          gameState.phase = 'waiting';
+          broadcastState('pop');
+        } else {
+          showToast('Menunggu Host memulai ulang pertandingan...', 'info');
+        }
+      });
+      document.getElementById('btnBackToLobbyEnd').addEventListener('click', () => {
+        cleanupNetwork();
+        switchView('view-lobby');
+        playSound('pop');
+      });
+
+      // Custom Questions CRUD
+      document.getElementById('customQuestionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const qText = document.getElementById('customQText').value.trim();
+        const aRaw = document.getElementById('customQAnswer').value.trim();
+        if (!qText || !aRaw) {
+          showToast('Isi pertanyaan dan jawaban terlebih dahulu!', 'warning');
+          return;
+        }
+        const answers = aRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+        if (answers.length === 0) return;
+
+        const list = getCustomQuestions();
+        if (editingCustomQId !== null) {
+          const idx = list.findIndex(item => item.id === editingCustomQId);
+          if (idx !== -1) list[idx] = { ...list[idx], q: qText, a: answers };
+          cancelEditCustomQ();
+          showToast('Soal kustom diperbarui!', 'success');
+        } else {
+          list.unshift({ id: Date.now(), cat: 'KUSTOM', q: qText, a: answers, hint: 'Soal Kustom' });
+          document.getElementById('customQText').value = '';
+          document.getElementById('customQAnswer').value = '';
+          showToast('Soal kustom ditambahkan!', 'success');
+        }
+        saveCustomQuestions(list);
+        renderCustomQList();
+        playSound('correct');
+      });
+
+      document.getElementById('customQCancelEditBtn').addEventListener('click', cancelEditCustomQ);
+
+      document.getElementById('customQList').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-cq]');
+        if (editBtn) {
+          const id = Number(editBtn.getAttribute('data-edit-cq'));
+          const item = getCustomQuestions().find(q => q.id === id);
+          if (!item) return;
+          editingCustomQId = id;
+          document.getElementById('customQText').value = item.q;
+          document.getElementById('customQAnswer').value = item.a.join(', ');
+          document.getElementById('customQSubmitBtn').textContent = 'SIMPAN';
+          document.getElementById('customQCancelEditBtn').classList.remove('hidden');
+          playSound('pop');
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-cq]');
+        if (delBtn) {
+          const id = Number(delBtn.getAttribute('data-del-cq'));
+          if (editingCustomQId === id) cancelEditCustomQ();
+          saveCustomQuestions(getCustomQuestions().filter(q => q.id !== id));
+          renderCustomQList();
+          playSound('pop');
+        }
+      });
+
+      // History Export & Clear
+      document.getElementById('btnExportHistory').addEventListener('click', () => {
+        const history = getMatchHistory();
+        if (history.length === 0) {
+          showToast('Belum ada riwayat untuk disalin.', 'warning');
+          return;
+        }
+        const temp = document.createElement('textarea');
+        temp.value = JSON.stringify(history, null, 2);
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Riwayat pertandingan (JSON) disalin!', 'success');
+        } catch (e) {
+          showToast('Gagal menyalin otomatis.', 'error');
+        }
+        document.body.removeChild(temp);
+      });
+
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+        renderHistoryModal();
+        updateLobbyStats();
+        showToast('Riwayat pertandingan dihapus.', 'info');
+        playSound('pop');
+      });
+    });
+  </script>
+</body>
+</html>
