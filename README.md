@@ -1,4 +1,4 @@
-# NazDrop — Web Hub & Quick Deploy
+# VORTEX Studio v12.0 — Muhammad Nazrul Azhar
 
 Dipublikasikan melalui **HTML to Web Studio**.
 
